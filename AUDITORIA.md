@@ -194,6 +194,30 @@ A continuación se detalla el análisis comparativo entre los requerimientos del
 
 ## 8. Historial de Versiones y Modificaciones
 
+### Versión 3.0.0 (10/12/2026) - Módulo RSD Advertising (Meta Ads, Lead Ads Webhooks, Ads Insights & Conversions API para CRM)
+- **Base de Datos & Migraciones (Supabase `CRM-META` — `mykibexkxpclvpqyfzzv`, PostgreSQL 17):**
+  - 5 nuevas migraciones incrementales 100 % aditivas:
+    - `20261210000001_meta_security_and_connections.sql`: esquema `private`, función segura `private.get_verified_user_role()`, trigger anti-escalada en `public.profiles.role`, y tablas `meta_connections`, `meta_oauth_states`, `meta_assets` (acceso exclusivo `service_role`, tokens cifrados AES-256-GCM) y `meta_ad_accounts`.
+    - `20261210000002_meta_leads_webhooks_and_attribution.sql`: columnas aditivas de atribución en `public.leads` (`source_platform`, `source_campaign_id`, `source_adset_id`, `source_ad_id`, `source_form_id`, `meta_leadgen_id`, `meta_page_id`, `meta_created_time`, `attribution_status`, `meta_opt_out`, `normalized_email`, `normalized_phone`), trigger `BEFORE UPDATE` de inmutabilidad de atribución, tablas `meta_forms`, `meta_webhook_events`, `meta_lead_submissions`, `meta_advisor_rotation` y RPCs `claim_next_advisor_for_meta_lead` / `claim_meta_webhook_events` (`SKIP LOCKED`, solo `service_role`).
+    - `20261210000003_meta_campaigns_and_insights.sql`: tablas `meta_campaigns`, `meta_ad_sets`, `meta_ads`, `meta_insights_daily` y `meta_sync_logs`.
+    - `20261210000004_meta_conversions_api_crm.sql`: tablas `meta_funnel_stages` (con seed del embudo RSD), `meta_capi_settings`, `meta_conversion_events`, `meta_event_logs`, trigger `AFTER INSERT OR UPDATE OF status` sobre `public.leads` para encolado atómico idempotente y RPC `claim_meta_conversion_events` (`FOR UPDATE SKIP LOCKED`).
+    - `20261210000005_meta_rls_grants_and_views.sql`: políticas RLS granulares basadas en rol verificado y vista analítica `public.v_meta_campaign_attribution` con `security_invoker = true`.
+- **Nuevas Dependencias (sin alterar Next.js, React ni Supabase):**
+  - `server-only@0.0.1`: barrera de compilación para proteger `utils/supabase/admin.ts` y `lib/meta/*`.
+  - `recharts@2.15.3`: gráficos interactivos en Dark Mode para el dashboard publicitario.
+  - `vitest@2.1.8` (`devDependencies`): suite automatizada de pruebas unitarias, CAPI CRM, webhooks y seguridad.
+- **Backend, Servicios y API Routes (`lib/meta/`, `app/api/`, `utils/`):**
+  - Cliente administrativo `utils/supabase/admin.ts` y verificación RBAC en BD `utils/auth/server-role.ts`.
+  - Servicios modulares en `lib/meta/`: `config`, `crypto` (AES-256-GCM + rotación de claves + HMAC-SHA256), `hashing`, `rate-limit` (headers BUC), `graph-client`, `tokens`, `oauth`, `assets`, `webhooks`, `lead-normalizer`, `deduplication` (4 prioridades), `assignment` (round-robin sobre `profiles`), `lead-capture`, `lead-backfill`, `campaigns`, `insights`, `attribution`, `capi-crm` (`action_source: system_generated`, `event_source: crm`), `conversion-queue`, `monitoring` y `lopdp`.
+  - Rutas API: `/api/webhooks/meta` (GET/POST), `/api/meta/oauth/start`, `/api/meta/oauth/callback` y 5 Cron Jobs Vercel en `/api/cron/meta/*` (`vercel.json`).
+  - Exención segura en `middleware.ts` para webhooks y crons autenticados criptográficamente.
+- **Vistas UI & Navegación (`app/(dashboard)/advertising/**`, `components/advertising/**`):**
+  - Nueva sección **RSD Advertising** en `AppShell` y `CommandMenu` con 9 subsecciones (`/advertising`, `/campanas`, `/campanas/[id]`, `/conjuntos`, `/anuncios`, `/leads`, `/atribucion`, `/conversiones`, `/integraciones`, `/configuracion`).
+  - Bloque de solo lectura *"Origen Publicitario (Meta Ads)"* integrado en `LeadDetailSheet`.
+- **Variables de Entorno & Documentación:**
+  - Actualización de `.env.example` con todas las variables privadas requeridas.
+  - Documentación técnica completa: `docs/META_CRM_AUDIT.md`, `docs/META_CRM_ARCHITECTURE.md`, `docs/META_CRM_DATABASE.md`, `docs/META_SETUP_GUIDE.md` y `docs/DEPLOYMENT_GUIDE.md`.
+
 ### Versión 2.6.0 (13/10/2026) - Enlaces Técnicos (Vercel, GitHub, Supabase DB) y Carga Directa de Archivos Markdown (.md)
 - **Base de Datos & Migraciones:**
   - Migración aplicada exitosamente con Supabase CLI: `20261013123500_add_demo_links.sql`.

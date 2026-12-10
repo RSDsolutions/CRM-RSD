@@ -31,7 +31,12 @@ import {
   ChevronDown,
   Sparkles,
   Users2,
-  Library
+  Library,
+  Megaphone,
+  BarChart3,
+  GitBranch,
+  Send,
+  Plug
 } from 'lucide-react';
 
 interface NavItem {
@@ -39,6 +44,7 @@ interface NavItem {
   href: string;
   icon: any;
   badge?: string | number;
+  roles?: UserRole[];
 }
 
 interface NavSection {
@@ -55,6 +61,17 @@ const NAV_SECTIONS: NavSection[] = [
       { label: 'Agenda & Citas', href: '/agenda', icon: Calendar },
       { label: 'Demos & Tokens IA', href: '/comercial/demos', icon: Monitor },
       { label: 'Propuestas', href: '/comercial/propuestas', icon: FileText },
+    ],
+  },
+  {
+    title: 'RSD Advertising',
+    items: [
+      { label: 'Resumen Ads', href: '/advertising', icon: BarChart3, roles: ['admin'] },
+      { label: 'Campañas Meta', href: '/advertising/campanas', icon: Megaphone, roles: ['admin'] },
+      { label: 'Leads Publicitarios', href: '/advertising/leads', icon: Users2, roles: ['admin', 'comercial'] },
+      { label: 'Atribución', href: '/advertising/atribucion', icon: GitBranch, roles: ['admin'] },
+      { label: 'Conversiones CAPI', href: '/advertising/conversiones', icon: Send, roles: ['admin'] },
+      { label: 'Integraciones Meta', href: '/advertising/integraciones', icon: Plug, roles: ['admin'] },
     ],
   },
   {
@@ -97,12 +114,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
-  // Load user data
+  // Load user data + verified DB role from profiles
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
+    supabase.auth.getUser().then(async ({ data }) => {
       if (data?.user) {
         setUser(data.user);
-        setRole(getUserRole(data.user));
+        const { data: prof } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', data.user.id)
+          .maybeSingle();
+        const dbRole = prof?.role as UserRole | undefined;
+        setRole(
+          dbRole === 'admin' || dbRole === 'comercial' || dbRole === 'tecnico' || dbRole === 'soporte'
+            ? dbRole
+            : getUserRole(data.user)
+        );
       }
     });
   }, [supabase]);
@@ -170,8 +197,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.refresh();
   };
 
-  const isActive = (href: string) =>
-    pathname === href || (href !== '/' && pathname.startsWith(href));
+  const isActive = (href: string) => {
+    if (href === '/' || href === '/advertising') return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   // Compute dynamic breadcrumbs
   const getBreadcrumbs = () => {
@@ -181,12 +210,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (pathname.startsWith('/agenda')) return ['Comercial', 'Agenda'];
     if (pathname.startsWith('/comercial/demos')) return ['Comercial', 'Demos'];
     if (pathname.startsWith('/comercial/propuestas')) return ['Comercial', 'Propuestas'];
+    if (pathname === '/advertising') return ['RSD Advertising', 'Resumen'];
+    if (pathname.startsWith('/advertising/campanas')) return ['RSD Advertising', 'Campañas'];
+    if (pathname.startsWith('/advertising/conjuntos')) return ['RSD Advertising', 'Conjuntos'];
+    if (pathname.startsWith('/advertising/anuncios')) return ['RSD Advertising', 'Anuncios'];
+    if (pathname.startsWith('/advertising/leads')) return ['RSD Advertising', 'Leads Publicitarios'];
+    if (pathname.startsWith('/advertising/atribucion')) return ['RSD Advertising', 'Atribución'];
+    if (pathname.startsWith('/advertising/conversiones')) return ['RSD Advertising', 'Conversiones CAPI'];
+    if (pathname.startsWith('/advertising/integraciones')) return ['RSD Advertising', 'Integraciones'];
+    if (pathname.startsWith('/advertising/configuracion')) return ['RSD Advertising', 'Configuración'];
     if (pathname.startsWith('/clientes')) return ['Clientes', 'Cartera 360'];
     if (pathname.startsWith('/proyectos')) return ['Producción', 'Proyectos'];
     if (pathname.startsWith('/tareas')) return ['Operaciones', 'Tareas'];
+    if (pathname.startsWith('/recursos')) return ['Operaciones', 'Recursos'];
     if (pathname.startsWith('/dashboard')) return ['Dirección', 'Dashboard'];
     return ['RSD Solutions', 'CRM'];
   };
+
+  const visibleNavSections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => !item.roles || item.roles.includes(role)),
+  })).filter((section) => section.items.length > 0);
 
   const breadcrumbs = getBreadcrumbs();
 
@@ -236,7 +280,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Navigation Items */}
           <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-            {NAV_SECTIONS.map((section) => (
+            {visibleNavSections.map((section) => (
               <div key={section.title} className="space-y-1">
                 {!isCollapsed && (
                   <h4 className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
@@ -318,7 +362,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
 
               <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                {NAV_SECTIONS.map((section) => (
+                {visibleNavSections.map((section) => (
                   <div key={section.title} className="space-y-1">
                     <h4 className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
                       {section.title}

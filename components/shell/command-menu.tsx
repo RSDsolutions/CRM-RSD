@@ -17,7 +17,10 @@ import {
   X,
   Command as CommandIcon,
   Sparkles,
-  Users2
+  Users2,
+  Megaphone,
+  Send,
+  Plug
 } from 'lucide-react';
 
 interface CommandItem {
@@ -101,6 +104,38 @@ const COMMAND_ITEMS: CommandItem[] = [
     href: '/dashboard',
     icon: Activity,
     keywords: ['dashboard', 'metricas', 'kpi', 'direccion', 'estadisticas'],
+  },
+  {
+    id: 'advertising-overview',
+    title: 'RSD Advertising — Resumen Meta Ads',
+    category: 'Navegación',
+    href: '/advertising',
+    icon: Megaphone,
+    keywords: ['meta', 'facebook', 'instagram', 'ads', 'advertising', 'publicidad', 'roas', 'cpl'],
+  },
+  {
+    id: 'advertising-leads',
+    title: 'RSD Advertising — Leads Publicitarios',
+    category: 'Navegación',
+    href: '/advertising/leads',
+    icon: Users2,
+    keywords: ['meta leads', 'lead ads', 'formularios', 'facebook leads'],
+  },
+  {
+    id: 'advertising-conversions',
+    title: 'RSD Advertising — Panel Conversiones CAPI CRM',
+    category: 'Navegación',
+    href: '/advertising/conversiones',
+    icon: Send,
+    keywords: ['capi', 'conversiones', 'conversions api', 'cola', 'eventos meta'],
+  },
+  {
+    id: 'advertising-integrations',
+    title: 'RSD Advertising — Integraciones & Webhooks Meta',
+    category: 'Navegación',
+    href: '/advertising/integraciones',
+    icon: Plug,
+    keywords: ['oauth', 'webhooks', 'meta integracion', 'tokens', 'salud'],
   },
   {
     id: 'new-lead',

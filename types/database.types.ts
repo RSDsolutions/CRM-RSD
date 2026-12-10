@@ -118,6 +118,19 @@ export interface Lead {
   next_followup_date?: string | null;
   contact_preference?: string | null;
   is_archived?: boolean;
+  // Módulo RSD Advertising (Meta Ads Attribution - solo lectura para asesores)
+  source_platform?: string | null;
+  source_campaign_id?: string | null;
+  source_adset_id?: string | null;
+  source_ad_id?: string | null;
+  source_form_id?: string | null;
+  meta_leadgen_id?: string | null;
+  meta_page_id?: string | null;
+  meta_created_time?: string | null;
+  attribution_status?: 'unattributed' | 'meta_direct' | 'meta_organic' | 'meta_reengaged' | 'manual' | string;
+  meta_opt_out?: boolean;
+  normalized_email?: string | null;
+  normalized_phone?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -983,3 +996,406 @@ export interface Notification {
 }
 
 
+
+// =============================================================
+// MÓDULO RSD ADVERTISING — Meta Ads, Webhooks & CAPI para CRM
+// =============================================================
+
+export type MetaConnectionMode = 'oauth' | 'system_user';
+export type MetaConnectionStatus =
+  | 'active'
+  | 'expiring_soon'
+  | 'expired'
+  | 'revoked'
+  | 'disconnected'
+  | 'error';
+
+/** Proyección pública segura de meta_connections (NUNCA incluye tokens cifrados) */
+export interface MetaConnectionPublic {
+  id: string;
+  workspace_key: string;
+  connection_mode: MetaConnectionMode;
+  meta_app_id: string;
+  meta_user_id: string | null;
+  meta_user_name: string | null;
+  business_id: string | null;
+  business_name: string | null;
+  token_type: string;
+  granted_scopes: string[];
+  token_expires_at: string | null;
+  data_access_expires_at: string | null;
+  last_verified_at: string | null;
+  status: MetaConnectionStatus;
+  last_error_code: string | null;
+  last_error_message: string | null;
+  connected_by: string | null;
+  disconnected_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type MetaAssetType = 'page' | 'instagram_account' | 'dataset';
+
+/** Proyección pública segura de meta_assets (NUNCA incluye access_token_encrypted) */
+export interface MetaAssetPublic {
+  id: string;
+  workspace_key: string;
+  connection_id: string;
+  asset_type: MetaAssetType;
+  meta_asset_id: string;
+  name: string;
+  category: string | null;
+  is_selected: boolean;
+  webhook_subscribed: boolean;
+  webhook_subscribed_fields: string[];
+  metadata: Record<string, unknown>;
+  last_synced_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MetaAdAccount {
+  id: string;
+  workspace_key: string;
+  connection_id: string;
+  meta_ad_account_id: string;
+  account_numeric_id: string;
+  name: string;
+  account_status: number | null;
+  currency: string;
+  timezone_name: string | null;
+  timezone_offset_hours: number | null;
+  is_selected: boolean;
+  last_synced_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MetaCampaign {
+  id: string;
+  workspace_key: string;
+  ad_account_id: string;
+  meta_campaign_id: string;
+  name: string;
+  objective: string | null;
+  status: string | null;
+  effective_status: string | null;
+  buying_type: string | null;
+  daily_budget: number | null;
+  lifetime_budget: number | null;
+  budget_remaining: number | null;
+  meta_created_time: string | null;
+  meta_updated_time: string | null;
+  start_time: string | null;
+  stop_time: string | null;
+  last_synced_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MetaAdSet {
+  id: string;
+  workspace_key: string;
+  ad_account_id: string;
+  campaign_id: string | null;
+  meta_adset_id: string;
+  meta_campaign_id: string;
+  name: string;
+  status: string | null;
+  effective_status: string | null;
+  optimization_goal: string | null;
+  billing_event: string | null;
+  daily_budget: number | null;
+  lifetime_budget: number | null;
+  targeting_summary: Record<string, unknown>;
+  start_time: string | null;
+  end_time: string | null;
+  last_synced_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MetaAd {
+  id: string;
+  workspace_key: string;
+  ad_account_id: string;
+  campaign_id: string | null;
+  adset_id: string | null;
+  meta_ad_id: string;
+  meta_adset_id: string;
+  meta_campaign_id: string;
+  name: string;
+  status: string | null;
+  effective_status: string | null;
+  creative_id: string | null;
+  creative_summary: Record<string, unknown>;
+  meta_form_id: string | null;
+  last_synced_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MetaForm {
+  id: string;
+  workspace_key: string;
+  page_asset_id: string | null;
+  meta_page_id: string;
+  meta_form_id: string;
+  name: string | null;
+  status: string | null;
+  locale: string | null;
+  questions: Array<Record<string, unknown>>;
+  leads_count_meta: number | null;
+  is_active: boolean;
+  last_backfill_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MetaInsightDaily {
+  id: string;
+  workspace_key: string;
+  ad_account_id: string;
+  entity_level: 'account' | 'campaign' | 'adset' | 'ad';
+  meta_entity_id: string;
+  meta_campaign_id: string | null;
+  meta_adset_id: string | null;
+  meta_ad_id: string | null;
+  date_start: string;
+  date_stop: string;
+  currency: string;
+  impressions: number;
+  reach: number;
+  frequency: number;
+  spend: number;
+  clicks: number;
+  inline_link_clicks: number;
+  ctr: number;
+  cpc: number;
+  cpm: number;
+  meta_leads_count: number;
+  meta_form_submissions_count: number;
+  actions: Array<{ action_type: string; value: string }>;
+  cost_per_action_type: Array<{ action_type: string; value: string }>;
+  last_synced_at: string;
+}
+
+export type MetaWebhookStatus =
+  | 'received'
+  | 'processing'
+  | 'processed'
+  | 'duplicate'
+  | 'retry_pending'
+  | 'failed';
+
+export interface MetaWebhookEvent {
+  id: string;
+  workspace_key: string;
+  event_object: string;
+  field: string;
+  meta_page_id: string | null;
+  meta_leadgen_id: string | null;
+  meta_form_id: string | null;
+  meta_ad_id: string | null;
+  idempotency_key: string;
+  signature_valid: boolean;
+  status: MetaWebhookStatus;
+  attempts: number;
+  next_retry_at: string | null;
+  last_error: string | null;
+  processed_at: string | null;
+  received_at: string;
+}
+
+export type MetaLeadMatchType =
+  | 'new_lead'
+  | 'existing_lead_email'
+  | 'existing_lead_phone'
+  | 'existing_client'
+  | 'duplicate_leadgen';
+
+export interface MetaLeadSubmission {
+  id: string;
+  workspace_key: string;
+  webhook_event_id: string | null;
+  lead_id: string | null;
+  client_id: string | null;
+  meta_leadgen_id: string;
+  meta_page_id: string | null;
+  meta_form_id: string | null;
+  meta_campaign_id: string | null;
+  meta_campaign_name: string | null;
+  meta_adset_id: string | null;
+  meta_adset_name: string | null;
+  meta_ad_id: string | null;
+  meta_ad_name: string | null;
+  platform: string | null;
+  is_organic: boolean;
+  meta_created_time: string | null;
+  raw_field_data: Array<{ name: string; values: string[] }>;
+  normalized_data: Record<string, unknown>;
+  match_type: MetaLeadMatchType;
+  is_duplicate: boolean;
+  pii_anonymized_at: string | null;
+  created_at: string;
+}
+
+export interface MetaFunnelStage {
+  id: string;
+  workspace_key: string;
+  crm_status: string;
+  stage_group_key: string;
+  display_name: string;
+  meta_event_name: string;
+  stage_order: number;
+  is_enabled: boolean;
+  send_value: boolean;
+  allow_repeat: boolean;
+  max_days_from_lead: number;
+  description: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MetaCapiSettings {
+  id: string;
+  workspace_key: string;
+  dataset_id: string | null;
+  lead_event_source: string;
+  is_enabled: boolean;
+  test_mode: boolean;
+  test_event_code: string | null;
+  send_hashed_pii: boolean;
+  campaigns_sync_interval_min: number;
+  insights_sync_interval_min: number;
+  backfill_interval_min: number;
+  updated_by: string | null;
+  updated_at: string;
+}
+
+export type MetaConversionStatus =
+  | 'internal_recorded'
+  | 'pending'
+  | 'processing'
+  | 'sent'
+  | 'accepted'
+  | 'retry_pending'
+  | 'rejected_permanent'
+  | 'skipped_ineligible';
+
+export interface MetaConversionEvent {
+  id: string;
+  workspace_key: string;
+  lead_id: string;
+  stage_id: string | null;
+  stage_group_key: string;
+  crm_status: string;
+  meta_event_name: string;
+  event_id: string;
+  meta_leadgen_id: string | null;
+  dataset_id: string | null;
+  event_time: string;
+  event_value: number | null;
+  event_currency: string;
+  status: MetaConversionStatus;
+  ineligible_reason: string | null;
+  attempts: number;
+  max_attempts: number;
+  next_retry_at: string | null;
+  last_attempt_at: string | null;
+  accepted_at: string | null;
+  last_http_status: number | null;
+  last_error_code: string | null;
+  last_error_message: string | null;
+  last_meta_response: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+  leads?: {
+    company_name: string;
+    contact_name: string;
+    status: string;
+    assigned_to: string;
+  } | null;
+}
+
+export interface MetaEventLog {
+  id: string;
+  conversion_event_id: string;
+  attempt_number: number;
+  request_payload_sanitized: Record<string, unknown>;
+  http_status: number | null;
+  response_body: Record<string, unknown> | null;
+  fbtrace_id: string | null;
+  is_transient_error: boolean | null;
+  error_message: string | null;
+  duration_ms: number | null;
+  created_at: string;
+}
+
+export interface MetaSyncLog {
+  id: string;
+  workspace_key: string;
+  job_type:
+    | 'campaigns'
+    | 'insights_recent'
+    | 'insights_historical'
+    | 'lead_backfill'
+    | 'token_health'
+    | 'capi_worker'
+    | 'assets';
+  trigger_source: 'cron' | 'manual' | 'webhook';
+  ad_account_id: string | null;
+  status: 'running' | 'success' | 'partial' | 'failed' | 'rate_limited';
+  records_fetched: number;
+  records_upserted: number;
+  buc_usage: Record<string, unknown> | null;
+  error_code: string | null;
+  error_message: string | null;
+  started_at: string;
+  finished_at: string | null;
+  duration_ms: number | null;
+  triggered_by: string | null;
+}
+
+export interface MetaAdvisorRotation {
+  profile_id: string;
+  workspace_key: string;
+  is_active: boolean;
+  rotation_order: number;
+  weight: number;
+  assigned_count: number;
+  last_assigned_at: string | null;
+  updated_at: string;
+  profiles?: {
+    id: string;
+    full_name: string | null;
+    email: string | null;
+    role: UserRole;
+  } | null;
+}
+
+export interface MetaCampaignAttributionRow {
+  id: string;
+  ad_account_id: string;
+  meta_campaign_id: string;
+  name: string;
+  objective: string | null;
+  status: string | null;
+  effective_status: string | null;
+  daily_budget: number | null;
+  lifetime_budget: number | null;
+  last_synced_at: string | null;
+  meta_spend: number;
+  meta_impressions: number;
+  meta_reach: number;
+  meta_clicks: number;
+  meta_leads: number;
+  crm_leads: number;
+  crm_contacted: number;
+  crm_qualified: number;
+  crm_demos: number;
+  crm_proposals: number;
+  crm_clients: number;
+  crm_contracted_revenue: number;
+  crm_collected_revenue: number;
+}

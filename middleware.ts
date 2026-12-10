@@ -1,7 +1,26 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+/**
+ * Rutas API externas autenticadas criptográficamente (HMAC-SHA256 / CRON_SECRET),
+ * nunca mediante sesión de navegador.
+ */
+function isPublicSignedApiRoute(pathname: string): boolean {
+  return (
+    pathname === '/api/webhooks/meta' ||
+    pathname.startsWith('/api/webhooks/meta/') ||
+    pathname.startsWith('/api/cron/meta/')
+  );
+}
+
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Webhooks de Meta y Cron Jobs autenticados criptográficamente NO deben redirigir a /login
+  if (isPublicSignedApiRoute(pathname)) {
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({
     request: {
       headers: request.headers,
@@ -29,14 +48,29 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  const isAuthPage = request.nextUrl.pathname.startsWith('/login');
+  const isAuthPage = pathname.startsWith('/login');
+  const isApiRoute = pathname.startsWith('/api/');
 
   // Si no hay variables de entorno configuradas aún, permitir ver la UI para configuración
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder') || process.env.NEXT_PUBLIC_SUPABASE_URL.includes('tu-proyecto')) {
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder') ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL.includes('tu-proyecto')
+  ) {
     return response;
   }
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // APIs internas autenticadas deben responder 401 JSON (salvo OAuth browser redirect)
+  if (!user && isApiRoute && !pathname.startsWith('/api/meta/oauth/')) {
+    return NextResponse.json(
+      { error: 'No autenticado. Inicia sesión para acceder a este recurso.' },
+      { status: 401 }
+    );
+  }
 
   // Si no está autenticado y no está en /login, redirigir a /login
   if (!user && !isAuthPage) {

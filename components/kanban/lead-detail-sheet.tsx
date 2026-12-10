@@ -1179,6 +1179,52 @@ ${current.operational_flow || diagnostic?.current_workflow || 'No especificado'}
                       </div>
                     </div>
 
+                    {/* Atribución Publicitaria Meta Ads (Solo lectura — protegida por trigger BD) */}
+                    {(lead.meta_leadgen_id || lead.source_campaign_id || lead.source_platform === 'facebook' || lead.source_platform === 'instagram' || lead.source_platform === 'meta') && (
+                      <div className="bg-indigo-950/25 border border-indigo-500/30 rounded-xl p-4 space-y-2">
+                        <div className="flex items-center justify-between pb-1.5 border-b border-indigo-500/20">
+                          <span className="text-indigo-300 font-bold text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5 text-indigo-400" /> Origen Publicitario (Meta Ads)
+                          </span>
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">
+                            {lead.source_platform || lead.lead_source || 'Meta'} · Solo lectura
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                          {lead.campaign && (
+                            <div className="sm:col-span-2 flex items-center justify-between gap-2">
+                              <span className="text-slate-400">Campaña:</span>
+                              <span className="text-white font-semibold truncate">{lead.campaign}</span>
+                            </div>
+                          )}
+                          {lead.source_campaign_id && (
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-slate-400">Campaign ID:</span>
+                              <span className="text-slate-200 font-mono text-[10px]">{lead.source_campaign_id}</span>
+                            </div>
+                          )}
+                          {lead.source_ad_id && (
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-slate-400">Ad ID:</span>
+                              <span className="text-slate-200 font-mono text-[10px]">{lead.source_ad_id}</span>
+                            </div>
+                          )}
+                          {lead.source_form_id && (
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-slate-400">Form ID:</span>
+                              <span className="text-slate-200 font-mono text-[10px]">{lead.source_form_id}</span>
+                            </div>
+                          )}
+                          {lead.meta_leadgen_id && (
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-slate-400">Leadgen ID:</span>
+                              <span className="text-indigo-300 font-mono text-[10px]">{lead.meta_leadgen_id}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Datos de la Empresa */}
                     <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2.5">
                       <div className="flex items-center justify-between pb-2 border-b border-slate-800">
