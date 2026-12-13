@@ -40,6 +40,7 @@ export default async function AdvertisingIntegrationsPage({
       assets={data.assets}
       adAccounts={data.adAccounts}
       recentWebhooks={data.recentWebhooks}
+      cronStatus={data.cronStatus}
       oauthBanner={oauthBanner}
     />
   );

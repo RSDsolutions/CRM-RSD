@@ -1,63 +1,47 @@
-# Mini-CRM / Lead Management - RSD Solutions
+# CRM RSD Solutions + RSD Advertising (Meta Ads & CAPI CRM)
 
-Aplicación web interna para la gestión y prospección de leads comerciales provenientes de pauta publicitaria para la agencia de software **RSD Solutions**.
+Plataforma interna de gestión comercial, producción de software y control publicitario bidireccional con Meta Ads para **RSDSOLUTIONS S.A.S.**
 
 ## Stack Tecnológico
-- **Framework:** Next.js 14+ (App Router, React 18, TypeScript)
-- **Estilos:** Tailwind CSS con estética moderna Dark Mode y componentes tipo Shadcn/UI
-- **Base de Datos & Auth:** Supabase (PostgreSQL + Row Level Security + Supabase Auth)
-- **Formularios & Validación:** React Hook Form + Zod
-- **Drag & Drop:** `@dnd-kit/core` & `@dnd-kit/sortable`
-- **Iconografía & Utilidades:** Lucide React, date-fns
+- **Framework:** Next.js 14.2.35 (App Router, React 18, TypeScript estricto)
+- **Estilos & Visualización:** Tailwind CSS (Dark Slate), Lucide Icons, Recharts
+- **Base de Datos & Auth:** Supabase (PostgreSQL 17, Row Level Security, RBAC verificado, `pg_cron`, `pg_net`, Supabase Vault)
+- **Formularios & Drag & Drop:** React Hook Form + Zod, `@dnd-kit/core`
+- **Pruebas:** Vitest (`npm test`)
+
+---
+
+## Módulos Principales
+
+- **Comercial:** Pipeline Kanban (`/`), Directorio de Leads (`/leads`), Registro Enriquecido (`/nuevo-lead`), Agenda Atómica (`/agenda`), Demos (`/comercial/demos`) y Propuestas (`/comercial/propuestas`).
+- **RSD Advertising (`/advertising`):** Integración bidireccional con Meta Graph/Marketing API `v26.0`:
+  - OAuth / System User Token cifrado con `AES-256-GCM` y rotación de claves.
+  - Webhooks de Meta Lead Ads (`/api/webhooks/meta`) con firma `X-Hub-Signature-256`, deduplicación de 4 niveles y asignación automática round-robin.
+  - Sincronización solo lectura de Campañas, Conjuntos, Anuncios e Insights diarios.
+  - **Meta Conversions API para CRM** con cola transaccional idempotente (`FOR UPDATE SKIP LOCKED`), reintentos y cumplimiento LOPDP Ecuador.
+- **Clientes & Producción:** Cartera 360° (`/clientes`), Proyectos de Software (`/proyectos`), Tareas (`/tareas`), Recursos (`/recursos`) y Dashboard Ejecutivo (`/dashboard`).
 
 ---
 
 ## 1. Configuración Local
 
-### A. Clonar e Instalar Dependencias
 ```bash
-npm install
-```
-
-### B. Variables de Entorno
-Copia el archivo `.env.example` a `.env.local` y agrega tus credenciales de Supabase:
-```bash
+npm ci
 cp .env.example .env.local
 ```
 
-Contenido de `.env.local`:
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-anon-key-aqui
-```
+Completa las variables definidas en [`.env.example`](./.env.example). Todas las migraciones SQL versionadas residen en [`supabase/migrations/`](./supabase/migrations/) (en orden cronológico desde `20260920000000_base_leads_schema.sql`).
 
-### C. Base de Datos en Supabase
-1. Ingresa a tu panel de Supabase.
-2. Abre el **SQL Editor**.
-3. Pega y ejecuta el script ubicado en [`supabase/schema.sql`](supabase/schema.sql).
-
-### D. Ejecutar Servidor Local
 ```bash
+npm test
 npm run dev
 ```
-Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
 ---
 
-## 2. Despliegue en Vercel
+## 2. Despliegue en Vercel (Hobby o Pro) + Supabase Cron
 
-1. Sube tu proyecto a GitHub:
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: initial release CRM RSD Solutions"
-   git branch -M main
-   git remote add origin https://github.com/TU_USUARIO/CRM-RSD.git
-   git push -u origin main
-   ```
-2. En [Vercel](https://vercel.com), importa el repositorio de GitHub.
-3. En la sección **Environment Variables**, configura:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-4. Haz clic en **Deploy**.
-5. En Supabase (**Authentication -> URL Configuration**), agrega la URL de Vercel a **Site URL** y **Redirect URLs**.
+1. Importa el repositorio `RSDsolutions/CRM-RSD` en [Vercel](https://vercel.com).
+2. Configura las variables de entorno descritas en [`docs/DEPLOYMENT_GUIDE.md`](./docs/DEPLOYMENT_GUIDE.md).
+3. El archivo [`vercel.json`](./vercel.json) es 100% compatible con **Vercel Hobby** (sin crons sub-diarios que bloqueen el despliegue). Los 6 jobs programados se ejecutan desde **Supabase (`pg_cron` + `pg_net` + Vault)** y se activan en 1 clic desde `/advertising/integraciones`.
+4. Sigue [`docs/META_SETUP_GUIDE.md`](./docs/META_SETUP_GUIDE.md) para registrar el webhook y conectar tus activos en Meta Developers.

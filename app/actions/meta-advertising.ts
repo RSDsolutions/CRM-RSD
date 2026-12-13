@@ -26,6 +26,12 @@ import {
   requeueSingleConversionEvent,
 } from '@/lib/meta/conversion-queue';
 import { anonymizeLeadMetaDataForLopdp } from '@/lib/meta/lopdp';
+import {
+  activateMetaSupabaseCronJobs,
+  getMetaSupabaseCronStatus,
+  MetaSupabaseCronStatus,
+  pauseMetaSupabaseCronJobs,
+} from '@/lib/meta/supabase-cron';
 import { computeAdvertisingKpis, CrmAttributionKpis } from '@/lib/meta/attribution';
 import {
   Lead,
@@ -846,16 +852,18 @@ export async function getIntegrationsPanelDataAction(): Promise<{
   assets: MetaAssetPublic[];
   adAccounts: MetaAdAccount[];
   recentWebhooks: MetaWebhookEvent[];
+  cronStatus: MetaSupabaseCronStatus;
 }> {
   await requireVerifiedAdmin();
   const health = await getMetaIntegrationHealth();
 
   if (!health.env.hasSupabaseServiceRole) {
-    return { health, assets: [], adAccounts: [], recentWebhooks: [] };
+    const cronStatus = await getMetaSupabaseCronStatus();
+    return { health, assets: [], adAccounts: [], recentWebhooks: [], cronStatus };
   }
 
   const admin = createAdminClient();
-  const [{ assets, adAccounts }, { data: webhooks }] = await Promise.all([
+  const [{ assets, adAccounts }, { data: webhooks }, cronStatus] = await Promise.all([
     listMetaAssetsAndAccounts(),
     admin
       .from('meta_webhook_events')
@@ -863,6 +871,7 @@ export async function getIntegrationsPanelDataAction(): Promise<{
       .eq('workspace_key', DEFAULT_WORKSPACE_KEY)
       .order('received_at', { ascending: false })
       .limit(30),
+    getMetaSupabaseCronStatus(),
   ]);
 
   return {
@@ -870,7 +879,22 @@ export async function getIntegrationsPanelDataAction(): Promise<{
     assets,
     adAccounts,
     recentWebhooks: (webhooks as MetaWebhookEvent[]) || [],
+    cronStatus,
   };
+}
+
+export async function activateSupabaseCronJobsAction(customBaseUrl?: string) {
+  await requireVerifiedAdmin();
+  const res = await activateMetaSupabaseCronJobs(customBaseUrl);
+  revalidatePath('/advertising/integraciones');
+  return res;
+}
+
+export async function pauseSupabaseCronJobsAction() {
+  await requireVerifiedAdmin();
+  const res = await pauseMetaSupabaseCronJobs();
+  revalidatePath('/advertising/integraciones');
+  return res;
 }
 
 export async function connectSystemUserTokenAction(rawToken: string, businessName?: string) {

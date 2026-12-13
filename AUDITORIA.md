@@ -194,6 +194,16 @@ A continuación se detalla el análisis comparativo entre los requerimientos del
 
 ## 8. Historial de Versiones y Modificaciones
 
+### Versión 3.1.0 (12/12/2026) - Limpieza de Residuos Heredados, Vercel Hobby & Supabase pg_cron + Vault
+- **Limpieza del Repositorio (residuos obsoletos del Mini-CRM v1 sin afectar módulos activos):**
+  - Eliminados: `profiles_dump.sql` (0 bytes), `auditoria_info.md` (copia duplicada desactualizada), `components/navbar.tsx` (barra v1 sin uso reemplazada por `AppShell`), `app/actions/feasibility.ts`, `app/actions/renewals.ts`, `components/ui/skeleton.tsx` (sin importaciones) y carpeta temporal local `supabase/.temp/`.
+  - Migración base consolidada: movido `supabase/schema.sql` → `supabase/migrations/20260920000000_base_leads_schema.sql` para que `supabase/migrations/` sea 100 % autosuficiente desde cero; actualizados `README.md` y `ANTIGRAVITY.md`.
+- **Compatibilidad Vercel Hobby + Automatización en Supabase (`pg_cron` + `pg_net` + Vault):**
+  - Ajustado `vercel.json` (`"crons": []`) para desplegar sin bloqueos en Vercel Hobby.
+  - Nueva migración aplicada en `CRM-META` (`mykibexkxpclvpqyfzzv`): `supabase/migrations/20261212000001_meta_supabase_pg_cron.sql`, que habilita `pg_cron` y `pg_net` y crea funciones `SECURITY DEFINER` con `SET search_path = ''` y acceso exclusivo `service_role` (`private.invoke_meta_cron_endpoint`, `private.upsert_vault_secret`, `public.configure_meta_cron_jobs`, `public.unschedule_meta_cron_jobs`, `public.get_meta_cron_jobs_status`) usando Supabase Vault sin secretos en texto plano y con validación anti-SSRF.
+  - Servicio `lib/meta/supabase-cron.ts`, Server Actions (`activateSupabaseCronJobsAction`, `pauseSupabaseCronJobsAction`) y tarjeta de activación/pausa en 1 clic integrada en `/advertising/integraciones`.
+  - Nueva suite de pruebas `tests/meta-cron-config.test.ts` validando reglas anti-SSRF y compatibilidad Hobby de `vercel.json`.
+
 ### Versión 3.0.0 (10/12/2026) - Módulo RSD Advertising (Meta Ads, Lead Ads Webhooks, Ads Insights & Conversions API para CRM)
 - **Base de Datos & Migraciones (Supabase `CRM-META` — `mykibexkxpclvpqyfzzv`, PostgreSQL 17):**
   - 5 nuevas migraciones incrementales 100 % aditivas:

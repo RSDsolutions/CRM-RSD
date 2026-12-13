@@ -51,7 +51,7 @@ Al trabajar en este proyecto, Antigravity debe cumplir rigurosamente con las sig
 ### C. Supabase y Seguridad RLS
 - Toda tabla nueva creada en Supabase **DEBE** tener `ALTER TABLE public.tabla ENABLE ROW LEVEL SECURITY;`.
 - Crear políticas explícitas (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) para el rol `authenticated`.
-- Mantener sincronizado el archivo [`supabase/schema.sql`](./supabase/schema.sql) con cualquier cambio en base de datos.
+- Registrar todo cambio de esquema en migraciones SQL versionadas bajo [`supabase/migrations/`](./supabase/migrations/).
 
 ### D. Experiencia de Usuario (UI/UX)
 - Mantener la estética visual oscura moderna (**Dark Slate**) utilizando Tailwind CSS.

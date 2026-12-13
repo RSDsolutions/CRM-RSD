@@ -2,7 +2,7 @@
 
 **Repositorio:** `RSDsolutions/CRM-RSD`  
 **Base de datos Supabase objetivo:** `https://mykibexkxpclvpqyfzzv.supabase.co` (`CRM-META`, PostgreSQL 17, `ACTIVE_HEALTHY`)  
-**Plataforma de despliegue:** Vercel (Next.js 14 App Router + Vercel Cron Jobs)
+**Plataforma de despliegue:** Vercel (Hobby o Pro, Next.js 14 App Router) + Supabase `pg_cron` / `pg_net` / Vault
 
 ---
 
@@ -40,20 +40,25 @@ Configura todas las variables siguientes en Vercel (**Production** y **Preview**
 
 ---
 
-## 3. Tareas Programadas (Vercel Cron Jobs — `vercel.json`)
+## 3. Tareas Programadas (Vercel Hobby + Supabase `pg_cron` / `pg_net` / Vault)
 
-El archivo [`vercel.json`](../vercel.json) configura 6 jobs desatendidos (autenticados automáticamente por Vercel con `Authorization: Bearer $CRON_SECRET`):
+El archivo [`vercel.json`](../vercel.json) se mantiene con `"crons": []` para desplegar sin errores en **Vercel Hobby** (que bloquea crons sub-diarios o más de 2 crons).
 
-| Ruta | Frecuencia | Función |
-| :--- | :---: | :--- |
-| `/api/cron/meta/process-conversions` | Cada 10 min (`*/10 * * * *`) | Despacha cola CAPI CRM con `FOR UPDATE SKIP LOCKED` y reintentos. |
-| `/api/cron/meta/backfill-leads` | Cada 30 min (`*/30 * * * *`) | Reprocesa webhooks pendientes y ejecuta backfill `/{form_id}/leads`. |
-| `/api/cron/meta/sync-campaigns` | Cada 30 min (`*/30 * * * *`) | Sincroniza cuentas, campañas, conjuntos y anuncios (solo lectura). |
-| `/api/cron/meta/sync-insights?mode=recent` | Cada 30 min (`*/30 * * * *`) | Sincroniza Insights diarios de los últimos 3 días. |
-| `/api/cron/meta/sync-insights?mode=historical` | Diario 08:00 UTC (`0 8 * * *`) | Reconciliación histórica de Insights (últimos 30 días). |
-| `/api/cron/meta/health-check` | Cada 6 horas (`0 */6 * * *`) | Verifica salud del token vía `/debug_token` y genera alertas en `notifications`. |
+En su lugar, la migración `supabase/migrations/20261212000001_meta_supabase_pg_cron.sql` (ya aplicada en `CRM-META`) habilita `pg_cron` y `pg_net` y programa los **6 jobs desatendidos** leyendo la URL base y `CRON_SECRET` desde **Supabase Vault** en tiempo de ejecución (nunca en texto plano dentro de `cron.job`):
 
-> **Nota sobre planes de Vercel:** El plan Hobby de Vercel limita cron jobs a ejecución diaria y un máximo de 2 crons; para frecuencias cada 10–30 minutos se requiere Vercel Pro o invocar las mismas rutas protegidas con `Authorization: Bearer <CRON_SECRET>` desde **Supabase Cron (`pg_cron` + `pg_net`)**.
+| Job (`pg_cron`) | Ruta en Vercel | Frecuencia | Función |
+| :--- | :--- | :---: | :--- |
+| `rsd_meta_process_conversions` | `/api/cron/meta/process-conversions` | Cada 10 min (`*/10 * * * *`) | Despacha cola CAPI CRM con `FOR UPDATE SKIP LOCKED` y reintentos. |
+| `rsd_meta_backfill_leads` | `/api/cron/meta/backfill-leads` | Cada 30 min (`*/30 * * * *`) | Reprocesa webhooks pendientes y ejecuta backfill `/{form_id}/leads`. |
+| `rsd_meta_sync_campaigns` | `/api/cron/meta/sync-campaigns` | Cada 30 min (`*/30 * * * *`) | Sincroniza cuentas, campañas, conjuntos y anuncios (solo lectura). |
+| `rsd_meta_sync_insights_recent` | `/api/cron/meta/sync-insights?mode=recent` | Cada 30 min (`*/30 * * * *`) | Sincroniza Insights diarios de los últimos 3 días. |
+| `rsd_meta_sync_insights_historical` | `/api/cron/meta/sync-insights?mode=historical` | Diario 08:00 UTC (`0 8 * * *`) | Reconciliación histórica de Insights (últimos 30 días). |
+| `rsd_meta_health_check` | `/api/cron/meta/health-check` | Cada 6 horas (`0 */6 * * *`) | Verifica salud del token vía `/debug_token` y genera alertas en `notifications`. |
+
+### Activación en 1 clic tras desplegar en Vercel
+1. Verifica que `SUPABASE_SERVICE_ROLE_KEY` y `CRON_SECRET` estén configurados en Vercel.
+2. Ingresa como `admin` a `/advertising/integraciones`.
+3. En la tarjeta **Tareas Programadas (Supabase pg_cron + Vault)**, confirma tu URL HTTPS de producción (autodetectada desde Vercel) y haz clic en **Activar 6 Crons en 1 clic**.
 
 ---
 
@@ -69,7 +74,7 @@ El archivo [`vercel.json`](../vercel.json) configura 6 jobs desatendidos (autent
 ## 5. Checklist Post-Despliegue
 
 - [ ] Crear el usuario administrador en Supabase Auth y verificar `role = 'admin'` en `public.profiles`.
-- [ ] Confirmar en `/advertising/integraciones` que todas las variables de entorno aparezcan en verde.
+- [ ] Confirmar en `/advertising/integraciones` que todas las variables de entorno aparezcan en verde y pulsar **Activar 6 Crons en 1 clic** para programar `pg_cron` + Vault en Supabase.
 - [ ] Conectar Meta vía OAuth o System User Token, seleccionar Cuentas Publicitarias y suscribir la Página al webhook `leadgen`.
 - [ ] Probar verificación del webhook desde Meta Developers y enviar un lead de prueba con **Lead Ads Testing Tool**.
 - [ ] Confirmar creación automática del lead en `/advertising/leads`, asignación round-robin, actividad, tarea y notificación.

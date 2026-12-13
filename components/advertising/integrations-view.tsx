@@ -4,12 +4,15 @@ import { useState, useTransition } from 'react';
 import {
   MetaAdAccount,
   MetaAssetPublic,
+  MetaSupabaseCronStatus,
   MetaWebhookEvent,
 } from '@/types/database.types';
-import { MetaIntegrationHealthSnapshot } from '@/lib/meta/monitoring';
+import type { MetaIntegrationHealthSnapshot } from '@/lib/meta/monitoring';
 import {
+  activateSupabaseCronJobsAction,
   connectSystemUserTokenAction,
   disconnectMetaAction,
+  pauseSupabaseCronJobsAction,
   refreshMetaAssetsAction,
   subscribePageWebhookAction,
   toggleAdAccountSelectionAction,
@@ -30,6 +33,9 @@ import {
   KeyRound,
   AlertTriangle,
   Database,
+  Clock,
+  Play,
+  Pause,
 } from 'lucide-react';
 
 export function IntegrationsPanelView({
@@ -37,16 +43,21 @@ export function IntegrationsPanelView({
   assets,
   adAccounts,
   recentWebhooks,
+  cronStatus,
   oauthBanner,
 }: {
   health: MetaIntegrationHealthSnapshot;
   assets: MetaAssetPublic[];
   adAccounts: MetaAdAccount[];
   recentWebhooks: MetaWebhookEvent[];
+  cronStatus: MetaSupabaseCronStatus;
   oauthBanner?: { type: 'ok' | 'err'; text: string } | null;
 }) {
   const [sysToken, setSysToken] = useState('');
   const [businessName, setBusinessName] = useState('RSDSOLUTIONS S.A.S.');
+  const [cronBaseUrl, setCronBaseUrl] = useState(
+    cronStatus.app_base_url || cronStatus.detected_app_base_url || ''
+  );
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     oauthBanner || null
   );
@@ -482,6 +493,147 @@ export function IntegrationsPanelView({
           </CardContent>
         </Card>
       </div>
+
+      {/* Automatización de Cron Jobs vía Supabase pg_cron + Vault (Vercel Hobby compatible) */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-indigo-400" />
+                Tareas Programadas (Supabase pg_cron + Vault)
+              </CardTitle>
+              <CardDescription>
+                Compatible con Vercel Hobby: los 6 jobs (cada 10–30 min, cada 6 h y diario) se ejecutan desde Supabase sin depender del límite de crons de Vercel.
+              </CardDescription>
+            </div>
+            <Badge
+              variant={cronStatus.configured ? 'emerald' : 'amber'}
+              size="sm"
+            >
+              {cronStatus.configured
+                ? `${cronStatus.active_jobs_count}/6 Jobs Activos`
+                : `${cronStatus.active_jobs_count}/6 Pendiente`}
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4 text-xs">
+          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-end">
+            <div className="flex-1 space-y-1">
+              <label className="text-[11px] font-semibold text-slate-300 block">
+                URL pública HTTPS de producción en Vercel
+              </label>
+              <input
+                type="url"
+                value={cronBaseUrl}
+                onChange={(e) => setCronBaseUrl(e.target.value)}
+                placeholder="https://tu-crm.vercel.app"
+                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-indigo-500 font-mono text-xs"
+              />
+              <p className="text-[10px] text-slate-500">
+                Al activar, el servidor guarda esta URL y el <code className="text-slate-300">CRON_SECRET</code> cifrados en Supabase Vault (nunca en el navegador ni en texto plano en <code className="text-slate-300">cron.job</code>).
+              </p>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button
+                variant="primary"
+                size="sm"
+                isLoading={isPending}
+                disabled={!health.env.hasCronSecret || !health.env.hasSupabaseServiceRole}
+                leftIcon={<Play className="w-3.5 h-3.5" />}
+                onClick={() =>
+                  runAction(async () => {
+                    const r = await activateSupabaseCronJobsAction(cronBaseUrl);
+                    return r.success
+                      ? {
+                          success: true,
+                          summary: `${r.jobsCount || 6} cron jobs activados en Supabase apuntando a ${r.appBaseUrl}.`,
+                        }
+                      : r;
+                  }, 'Cron jobs activados en Supabase.')
+                }
+              >
+                {cronStatus.configured ? 'Reprogramar 6 Crons' : 'Activar 6 Crons en 1 clic'}
+              </Button>
+              {cronStatus.active_jobs_count > 0 && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  isLoading={isPending}
+                  leftIcon={<Pause className="w-3.5 h-3.5" />}
+                  onClick={() =>
+                    runAction(async () => {
+                      const r = await pauseSupabaseCronJobsAction();
+                      return r.success
+                        ? {
+                            success: true,
+                            summary: `${r.unscheduledCount || 0} cron jobs pausados en Supabase.`,
+                          }
+                        : r;
+                    }, 'Cron jobs pausados.')
+                  }
+                >
+                  Pausar Crons
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {!health.env.hasCronSecret && (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px]">
+              Configura la variable <code className="font-mono">CRON_SECRET</code> (mín. 16 caracteres) en Vercel antes de activar los crons en Supabase.
+            </div>
+          )}
+
+          {cronStatus.error && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[11px]">
+              {cronStatus.error}
+            </div>
+          )}
+
+          {cronStatus.jobs.length > 0 && (
+            <div className="overflow-x-auto rounded-xl border border-slate-800">
+              <table className="w-full text-[11px]">
+                <thead>
+                  <tr className="border-b border-slate-800 bg-slate-950/60 text-slate-400 uppercase text-[10px]">
+                    <th className="px-3 py-2 text-left">Job (pg_cron)</th>
+                    <th className="px-3 py-2 text-left">Expresión</th>
+                    <th className="px-3 py-2 text-left">Estado</th>
+                    <th className="px-3 py-2 text-right">Última ejecución</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60">
+                  {cronStatus.jobs.map((job) => (
+                    <tr key={job.jobname}>
+                      <td className="px-3 py-2 font-mono text-slate-200">{job.jobname}</td>
+                      <td className="px-3 py-2 font-mono text-indigo-300">{job.schedule}</td>
+                      <td className="px-3 py-2">
+                        <Badge
+                          variant={
+                            job.last_status === 'failed'
+                              ? 'rose'
+                              : job.active
+                              ? 'emerald'
+                              : 'amber'
+                          }
+                          size="sm"
+                        >
+                          {job.last_status || (job.active ? 'activo' : 'pausado')}
+                        </Badge>
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono text-slate-500">
+                        {job.last_run_at
+                          ? new Date(job.last_run_at).toLocaleString('es-EC')
+                          : 'Pendiente'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Logs recientes de sincronización y webhooks */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

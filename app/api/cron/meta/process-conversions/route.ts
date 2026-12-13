@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   try {
     const result = await processMetaConversionQueue({
       batchSize: 30,
-      workerId: `vercel-cron-${Date.now()}`,
+      workerId: `cron-${Date.now()}`,
       triggerSource: 'cron',
     });
 

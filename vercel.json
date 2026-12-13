@@ -1,28 +1,5 @@
 {
-  "crons": [
-    {
-      "path": "/api/cron/meta/process-conversions",
-      "schedule": "*/10 * * * *"
-    },
-    {
-      "path": "/api/cron/meta/backfill-leads",
-      "schedule": "*/30 * * * *"
-    },
-    {
-      "path": "/api/cron/meta/sync-campaigns",
-      "schedule": "*/30 * * * *"
-    },
-    {
-      "path": "/api/cron/meta/sync-insights?mode=recent",
-      "schedule": "*/30 * * * *"
-    },
-    {
-      "path": "/api/cron/meta/sync-insights?mode=historical",
-      "schedule": "0 8 * * *"
-    },
-    {
-      "path": "/api/cron/meta/health-check",
-      "schedule": "0 */6 * * *"
-    }
-  ]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "crons": []
 }

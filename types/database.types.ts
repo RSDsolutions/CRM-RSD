@@ -1399,3 +1399,22 @@ export interface MetaCampaignAttributionRow {
   crm_contracted_revenue: number;
   crm_collected_revenue: number;
 }
+
+export interface MetaCronJobStatusItem {
+  jobname: string;
+  schedule: string;
+  active: boolean;
+  last_status: string | null;
+  last_run_at: string | null;
+  last_return_message: string | null;
+}
+
+export interface MetaSupabaseCronStatus {
+  configured: boolean;
+  app_base_url: string | null;
+  has_cron_secret: boolean;
+  active_jobs_count: number;
+  jobs: MetaCronJobStatusItem[];
+  detected_app_base_url: string | null;
+  error?: string;
+}
