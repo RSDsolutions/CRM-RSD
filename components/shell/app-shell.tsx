@@ -25,11 +25,8 @@ import {
   Menu,
   X,
   Search,
-  ShieldCheck,
-  UserCircle2,
   Layers,
   ChevronDown,
-  Sparkles,
   Users2,
   Library,
   Megaphone,
@@ -37,27 +34,41 @@ import {
   GitBranch,
   Send,
   Plug,
+  Settings,
   Lightbulb,
   Compass,
-  Upload
+  Upload,
+  Sparkles,
+  CalendarDays,
+  FilePenLine,
+  TrendingUp,
 } from 'lucide-react';
+
+type WorkspaceKey = 'ventas' | 'organico' | 'ads' | 'estrategia' | 'operacion' | 'sistema';
 
 interface NavItem {
   label: string;
   href: string;
-  icon: any;
-  badge?: string | number;
+  icon: typeof BarChart3;
   roles?: UserRole[];
 }
 
-interface NavSection {
+interface NavWorkspace {
+  key: WorkspaceKey;
   title: string;
+  tag: string;
+  dotClass: string;
+  badgeClass: string;
   items: NavItem[];
 }
 
-const NAV_SECTIONS: NavSection[] = [
+const WORKSPACES: NavWorkspace[] = [
   {
-    title: 'Comercial',
+    key: 'ventas',
+    title: 'Ventas & CRM',
+    tag: 'Comercial',
+    dotClass: 'bg-emerald-400',
+    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
     items: [
       { label: 'Pipeline (Kanban)', href: '/', icon: KanbanSquare },
       { label: 'Directorio de Leads', href: '/leads', icon: Users2 },
@@ -67,45 +78,97 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'RSD Advertising',
+    key: 'organico',
+    title: 'Contenido Orgánico',
+    tag: 'FB + IG',
+    dotClass: 'bg-fuchsia-400',
+    badgeClass: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',
+    items: [
+      { label: 'Calendario & Resumen', href: '/organic', icon: CalendarDays, roles: ['admin', 'comercial'] },
+      { label: 'Publicaciones & Copies', href: '/organic/publicaciones', icon: FilePenLine, roles: ['admin', 'comercial'] },
+      { label: 'Estrategia Orgánica', href: '/organic/estrategia', icon: Sparkles, roles: ['admin', 'comercial'] },
+      { label: 'Métricas Orgánicas', href: '/organic/metricas', icon: TrendingUp, roles: ['admin', 'comercial'] },
+    ],
+  },
+  {
+    key: 'ads',
+    title: 'Meta Ads (Pauta)',
+    tag: 'Pagado',
+    dotClass: 'bg-indigo-400',
+    badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
     items: [
       { label: 'Resumen Ads', href: '/advertising', icon: BarChart3, roles: ['admin'] },
-      { label: 'Marketing IA (Hub)', href: '/advertising/marketing', icon: Compass, roles: ['admin', 'comercial'] },
-      { label: 'Subir Creativos', href: '/advertising/creativos', icon: Upload, roles: ['admin', 'comercial'] },
-      { label: 'Campañas Meta', href: '/advertising/campanas', icon: Megaphone, roles: ['admin'] },
-      { label: 'Estrategias & Sugerencias', href: '/advertising/estrategias', icon: Lightbulb, roles: ['admin'] },
+      { label: 'Campañas, Conjuntos y Ads', href: '/advertising/campanas', icon: Megaphone, roles: ['admin'] },
+      { label: 'Estudio de Creativos', href: '/advertising/creativos', icon: Upload, roles: ['admin', 'comercial'] },
       { label: 'Leads Publicitarios', href: '/advertising/leads', icon: Users2, roles: ['admin', 'comercial'] },
-      { label: 'Atribución', href: '/advertising/atribucion', icon: GitBranch, roles: ['admin'] },
+      { label: 'Atribución & ROI', href: '/advertising/atribucion', icon: GitBranch, roles: ['admin'] },
       { label: 'Conversiones CAPI', href: '/advertising/conversiones', icon: Send, roles: ['admin'] },
-      { label: 'Integraciones Meta', href: '/advertising/integraciones', icon: Plug, roles: ['admin'] },
     ],
   },
   {
-    title: 'Clientes & Cuentas',
+    key: 'estrategia',
+    title: 'Estrategia & IA',
+    tag: 'Dirección',
+    dotClass: 'bg-amber-400',
+    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    items: [
+      { label: 'Centro Marketing IA', href: '/advertising/marketing', icon: Compass, roles: ['admin', 'comercial'] },
+      { label: 'Estrategias & Sugerencias', href: '/advertising/estrategias', icon: Lightbulb, roles: ['admin'] },
+    ],
+  },
+  {
+    key: 'operacion',
+    title: 'Entrega & Operación',
+    tag: 'Clientes',
+    dotClass: 'bg-cyan-400',
+    badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
     items: [
       { label: 'Cartera 360', href: '/clientes', icon: Users },
-    ],
-  },
-  {
-    title: 'Producción & QA',
-    items: [
       { label: 'Proyectos de Software', href: '/proyectos', icon: FolderKanban },
-    ],
-  },
-  {
-    title: 'Operaciones',
-    items: [
       { label: 'Tareas & Seguimiento', href: '/tareas', icon: CheckSquare },
       { label: 'Recursos', href: '/recursos', icon: Library },
-    ],
-  },
-  {
-    title: 'Dirección',
-    items: [
       { label: 'Dashboard Ejecutivo', href: '/dashboard', icon: Activity },
     ],
   },
+  {
+    key: 'sistema',
+    title: 'Sistema Meta',
+    tag: 'Técnico',
+    dotClass: 'bg-slate-400',
+    badgeClass: 'bg-slate-800 text-slate-300 border-slate-700',
+    items: [
+      { label: 'Integraciones Meta', href: '/advertising/integraciones', icon: Plug, roles: ['admin'] },
+      { label: 'Configuración & Guardrails', href: '/advertising/configuracion', icon: Settings, roles: ['admin'] },
+    ],
+  },
 ];
+
+function detectWorkspace(pathname: string): WorkspaceKey {
+  if (pathname.startsWith('/organic')) return 'organico';
+  if (
+    pathname.startsWith('/advertising/marketing') ||
+    pathname.startsWith('/advertising/estrategias')
+  ) {
+    return 'estrategia';
+  }
+  if (
+    pathname.startsWith('/advertising/integraciones') ||
+    pathname.startsWith('/advertising/configuracion')
+  ) {
+    return 'sistema';
+  }
+  if (pathname.startsWith('/advertising')) return 'ads';
+  if (
+    pathname.startsWith('/clientes') ||
+    pathname.startsWith('/proyectos') ||
+    pathname.startsWith('/tareas') ||
+    pathname.startsWith('/recursos') ||
+    pathname.startsWith('/dashboard')
+  ) {
+    return 'operacion';
+  }
+  return 'ventas';
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -118,9 +181,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
   const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
+  const [openGroups, setOpenGroups] = useState<Record<WorkspaceKey, boolean>>({
+    ventas: true,
+    organico: true,
+    ads: true,
+    estrategia: true,
+    operacion: false,
+    sistema: false,
+  });
   const userMenuRef = useRef<HTMLDivElement>(null);
 
-  // Load user data + verified DB role from profiles
+  const activeWorkspace = detectWorkspace(pathname);
+
+  // Asegurar que el workspace actual siempre esté desplegado al navegar
+  useEffect(() => {
+    setOpenGroups((prev) => (prev[activeWorkspace] ? prev : { ...prev, [activeWorkspace]: true }));
+  }, [activeWorkspace]);
+
+  // Cargar usuario + rol real verificado desde profiles
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
       if (data?.user) {
@@ -140,13 +218,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     });
   }, [supabase]);
 
-  // Load sidebar collapsed state from localStorage
+  // Estado colapsado del sidebar en desktop
   useEffect(() => {
     try {
       const saved = localStorage.getItem('rsd_sidebar_collapsed');
-      if (saved !== null) {
-        setIsCollapsed(saved === 'true');
-      }
+      if (saved !== null) setIsCollapsed(saved === 'true');
     } catch {
       // ignore
     }
@@ -164,7 +240,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     });
   };
 
-  // Global keydown listener for Ctrl+K / Cmd+K
+  const toggleGroup = (key: WorkspaceKey) => {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  // Atajo global Ctrl+K / Cmd+K
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -176,7 +256,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Close user menu on outside click
+  // Cerrar menú de usuario al hacer clic fuera
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
@@ -187,13 +267,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Close mobile sidebar on route change
   useEffect(() => {
     setIsMobileOpen(false);
   }, [pathname]);
 
-  // If login route, don't show shell
-  if (pathname === '/login') {
+  // Rutas públicas sin shell
+  if (pathname === '/login' || pathname === '/privacidad') {
     return <>{children}</>;
   }
 
@@ -204,57 +283,76 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const isActive = (href: string) => {
-    if (href === '/' || href === '/advertising') return pathname === href;
+    if (href === '/' || href === '/advertising' || href === '/organic') return pathname === href;
+    if (href === '/advertising/campanas') {
+      return (
+        pathname.startsWith('/advertising/campanas') ||
+        pathname.startsWith('/advertising/conjuntos') ||
+        pathname.startsWith('/advertising/anuncios')
+      );
+    }
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  // Compute dynamic breadcrumbs
-  const getBreadcrumbs = () => {
-    if (pathname === '/') return ['Comercial', 'Pipeline Kanban'];
-    if (pathname.startsWith('/leads')) return ['Comercial', 'Directorio de Leads'];
-    if (pathname === '/nuevo-lead') return ['Comercial', 'Nuevo Lead'];
-    if (pathname.startsWith('/agenda')) return ['Comercial', 'Agenda'];
-    if (pathname.startsWith('/comercial/demos')) return ['Comercial', 'Demos'];
-    if (pathname.startsWith('/comercial/propuestas')) return ['Comercial', 'Propuestas'];
-    if (pathname === '/advertising') return ['RSD Advertising', 'Resumen'];
-    if (pathname.startsWith('/advertising/campanas')) return ['RSD Advertising', 'Campañas'];
-    if (pathname.startsWith('/advertising/conjuntos')) return ['RSD Advertising', 'Conjuntos'];
-    if (pathname.startsWith('/advertising/anuncios')) return ['RSD Advertising', 'Anuncios'];
-    if (pathname.startsWith('/advertising/estrategias')) return ['RSD Advertising', 'Estrategias & Sugerencias'];
-    if (pathname.startsWith('/advertising/leads')) return ['RSD Advertising', 'Leads Publicitarios'];
-    if (pathname.startsWith('/advertising/atribucion')) return ['RSD Advertising', 'Atribución'];
-    if (pathname.startsWith('/advertising/conversiones')) return ['RSD Advertising', 'Conversiones CAPI'];
-    if (pathname.startsWith('/advertising/integraciones')) return ['RSD Advertising', 'Integraciones'];
-    if (pathname.startsWith('/advertising/configuracion')) return ['RSD Advertising', 'Configuración'];
-    if (pathname.startsWith('/clientes')) return ['Clientes', 'Cartera 360'];
-    if (pathname.startsWith('/proyectos')) return ['Producción', 'Proyectos'];
-    if (pathname.startsWith('/tareas')) return ['Operaciones', 'Tareas'];
-    if (pathname.startsWith('/recursos')) return ['Operaciones', 'Recursos'];
-    if (pathname.startsWith('/dashboard')) return ['Dirección', 'Dashboard'];
+  const getBreadcrumbs = (): [string, string] => {
+    if (pathname === '/') return ['Ventas & CRM', 'Pipeline Kanban'];
+    if (pathname.startsWith('/leads')) return ['Ventas & CRM', 'Directorio de Leads'];
+    if (pathname === '/nuevo-lead') return ['Ventas & CRM', 'Nuevo Lead'];
+    if (pathname.startsWith('/agenda')) return ['Ventas & CRM', 'Agenda & Citas'];
+    if (pathname.startsWith('/comercial/demos')) return ['Ventas & CRM', 'Demos & Tokens IA'];
+    if (pathname.startsWith('/comercial/propuestas')) return ['Ventas & CRM', 'Propuestas'];
+
+    if (pathname === '/organic') return ['Contenido Orgánico', 'Calendario & Resumen'];
+    if (pathname.startsWith('/organic/publicaciones')) return ['Contenido Orgánico', 'Publicaciones & Copies'];
+    if (pathname.startsWith('/organic/estrategia')) return ['Contenido Orgánico', 'Estrategia Orgánica'];
+    if (pathname.startsWith('/organic/metricas')) return ['Contenido Orgánico', 'Métricas Orgánicas'];
+
+    if (pathname === '/advertising') return ['Meta Ads', 'Resumen'];
+    if (pathname.startsWith('/advertising/campanas')) return ['Meta Ads', 'Campañas'];
+    if (pathname.startsWith('/advertising/conjuntos')) return ['Meta Ads', 'Conjuntos'];
+    if (pathname.startsWith('/advertising/anuncios')) return ['Meta Ads', 'Anuncios'];
+    if (pathname.startsWith('/advertising/creativos')) return ['Meta Ads', 'Estudio Creativos'];
+    if (pathname.startsWith('/advertising/leads')) return ['Meta Ads', 'Leads Publicitarios'];
+    if (pathname.startsWith('/advertising/atribucion')) return ['Meta Ads', 'Atribución'];
+    if (pathname.startsWith('/advertising/conversiones')) return ['Meta Ads', 'Conversiones CAPI'];
+
+    if (pathname.startsWith('/advertising/marketing')) return ['Estrategia & IA', 'Centro Marketing IA'];
+    if (pathname.startsWith('/advertising/estrategias')) return ['Estrategia & IA', 'Estrategias & Sugerencias'];
+
+    if (pathname.startsWith('/advertising/integraciones')) return ['Sistema Meta', 'Integraciones'];
+    if (pathname.startsWith('/advertising/configuracion')) return ['Sistema Meta', 'Configuración'];
+
+    if (pathname.startsWith('/clientes')) return ['Operación', 'Cartera 360'];
+    if (pathname.startsWith('/proyectos')) return ['Operación', 'Proyectos'];
+    if (pathname.startsWith('/tareas')) return ['Operación', 'Tareas'];
+    if (pathname.startsWith('/recursos')) return ['Operación', 'Recursos'];
+    if (pathname.startsWith('/dashboard')) return ['Operación', 'Dashboard Ejecutivo'];
     return ['RSD Solutions', 'CRM'];
   };
 
-  const visibleNavSections = NAV_SECTIONS.map((section) => ({
-    ...section,
-    items: section.items.filter((item) => !item.roles || item.roles.includes(role)),
-  })).filter((section) => section.items.length > 0);
+  const visibleWorkspaces = WORKSPACES.map((ws) => ({
+    ...ws,
+    items: ws.items.filter((item) => !item.roles || item.roles.includes(role)),
+  })).filter((ws) => ws.items.length > 0);
 
+  const activeWsObj =
+    visibleWorkspaces.find((w) => w.key === activeWorkspace) || visibleWorkspaces[0];
   const breadcrumbs = getBreadcrumbs();
+
+  const canAccessMarketing = role === 'admin' || role === 'comercial';
 
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col antialiased text-slate-100">
-      
-      {/* ─── GLOBAL COMMAND PALETTE MODAL ─── */}
       <CommandMenu isOpen={isCommandOpen} onClose={() => setIsCommandOpen(false)} />
 
       <div className="flex flex-1 min-h-screen">
-        {/* ─── DESKTOP SIDEBAR ─── */}
+        {/* ─── DESKTOP SIDEBAR MODULAR ─── */}
         <aside
           className={`hidden md:flex flex-col border-r border-slate-800/80 bg-slate-950 sticky top-0 h-screen transition-all duration-300 z-30 select-none ${
             isCollapsed ? 'w-20' : 'w-64'
           }`}
         >
-          {/* Brand Header */}
+          {/* Marca */}
           <div className="h-16 px-4 border-b border-slate-800/80 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2.5 overflow-hidden group">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -266,16 +364,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <span className="font-extrabold text-sm tracking-tight text-white truncate">
                       RSD Solutions
                     </span>
-                    <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                      CRM
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                      OS
                     </span>
                   </div>
-                  <span className="text-[10px] text-slate-400 truncate">Software a Medida</span>
+                  <span className="text-[10px] text-slate-400 truncate">CRM · Orgánico · Ads</span>
                 </div>
               )}
             </Link>
 
-            {/* Collapse toggle */}
             <button
               onClick={toggleCollapsed}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-colors"
@@ -285,49 +382,87 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
 
-          {/* Navigation Items */}
-          <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-            {visibleNavSections.map((section) => (
-              <div key={section.title} className="space-y-1">
-                {!isCollapsed && (
-                  <h4 className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                    {section.title}
-                  </h4>
-                )}
-                {section.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.href);
+          {/* Grupos / Workspaces colapsables */}
+          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
+            {visibleWorkspaces.map((ws) => {
+              const isCurrentWs = ws.key === activeWorkspace;
+              const isOpen = isCollapsed ? true : openGroups[ws.key];
 
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      title={isCollapsed ? item.label : undefined}
-                      className={`group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all ${
-                        active
-                          ? 'bg-gradient-to-r from-indigo-500/15 to-violet-500/10 text-white font-semibold border border-indigo-500/30 shadow-sm'
-                          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
-                      } ${isCollapsed ? 'justify-center' : ''}`}
+              return (
+                <div
+                  key={ws.key}
+                  className={`rounded-xl transition-colors ${
+                    !isCollapsed && isCurrentWs
+                      ? 'bg-slate-900/50 border border-slate-800/90 p-1.5'
+                      : 'p-0.5'
+                  }`}
+                >
+                  {!isCollapsed && (
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(ws.key)}
+                      className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-left hover:bg-slate-900/80 transition-colors"
                     >
-                      <Icon
-                        className={`w-4 h-4 flex-shrink-0 transition-colors ${
-                          active ? 'text-indigo-400' : 'text-slate-400 group-hover:text-slate-200'
-                        }`}
-                      />
-                      {!isCollapsed && (
-                        <span className="truncate flex-1">{item.label}</span>
-                      )}
-                      {!isCollapsed && active && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 flex-shrink-0" />
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            ))}
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${ws.dotClass}`} />
+                        <span
+                          className={`text-[11px] font-bold uppercase tracking-wider truncate ${
+                            isCurrentWs ? 'text-white' : 'text-slate-400'
+                          }`}
+                        >
+                          {ws.title}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                        <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">
+                          {ws.tag}
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 text-slate-500 transition-transform ${
+                            isOpen ? 'rotate-0' : '-rotate-90'
+                          }`}
+                        />
+                      </div>
+                    </button>
+                  )}
+
+                  {isOpen && (
+                    <div className={`${!isCollapsed ? 'mt-1' : ''} space-y-0.5`}>
+                      {ws.items.map((item) => {
+                        const Icon = item.icon;
+                        const active = isActive(item.href);
+
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            title={isCollapsed ? `${ws.title} · ${item.label}` : undefined}
+                            className={`group flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-all ${
+                              active
+                                ? 'bg-gradient-to-r from-indigo-500/20 to-violet-500/10 text-white font-semibold border border-indigo-500/35 shadow-sm'
+                                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900/80 border border-transparent'
+                            } ${isCollapsed ? 'justify-center' : ''}`}
+                          >
+                            <Icon
+                              className={`w-4 h-4 flex-shrink-0 transition-colors ${
+                                active ? 'text-indigo-400' : 'text-slate-400 group-hover:text-slate-200'
+                              }`}
+                            />
+                            {!isCollapsed && <span className="truncate flex-1">{item.label}</span>}
+                            {!isCollapsed && active && (
+                              <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${ws.dotClass}`} />
+                            )}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
-          {/* Bottom Fast Action */}
+          {/* Acción Rápida */}
           <div className="p-3 border-t border-slate-800/80 bg-slate-950/60">
             <Link
               href="/nuevo-lead"
@@ -342,62 +477,82 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        {/* ─── MOBILE DRAWER (SLIDE-OVER) ─── */}
+        {/* ─── MOBILE DRAWER (SLIDE-OVER ORDENADO POR MÓDULOS) ─── */}
         {isMobileOpen && (
           <div className="fixed inset-0 z-50 md:hidden flex">
-            {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"
+              className="fixed inset-0 bg-slate-950/85 backdrop-blur-sm"
               onClick={() => setIsMobileOpen(false)}
             />
-            
-            {/* Drawer */}
-            <div className="relative w-72 max-w-[80vw] bg-slate-950 border-r border-slate-800 h-full flex flex-col z-10 animate-in slide-in-from-left duration-200">
+            <div className="relative w-80 max-w-[86vw] bg-slate-950 border-r border-slate-800 h-full flex flex-col z-10 animate-in slide-in-from-left duration-200">
               <div className="h-16 px-4 border-b border-slate-800 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white">
                     <Layers className="w-4 h-4" />
                   </div>
-                  <span className="font-extrabold text-sm text-white">RSD Solutions</span>
+                  <div>
+                    <span className="font-extrabold text-sm text-white block leading-tight">
+                      RSD Solutions
+                    </span>
+                    <span className="text-[10px] text-slate-400">CRM · Orgánico · Meta Ads</span>
+                  </div>
                 </div>
                 <button
                   onClick={() => setIsMobileOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white"
+                  className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                {visibleNavSections.map((section) => (
-                  <div key={section.title} className="space-y-1">
-                    <h4 className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                      {section.title}
-                    </h4>
-                    {section.items.map((item) => {
-                      const Icon = item.icon;
-                      const active = isActive(item.href);
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setIsMobileOpen(false)}
-                          className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium ${
-                            active
-                              ? 'bg-indigo-600/20 text-white font-semibold border border-indigo-500/40'
-                              : 'text-slate-400 hover:text-white hover:bg-slate-900'
-                          }`}
-                        >
-                          <Icon className={`w-4 h-4 ${active ? 'text-indigo-400' : 'text-slate-400'}`} />
-                          <span>{item.label}</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                ))}
+              <div className="flex-1 overflow-y-auto p-3 space-y-3">
+                {visibleWorkspaces.map((ws) => {
+                  const isCurrentWs = ws.key === activeWorkspace;
+                  return (
+                    <div
+                      key={ws.key}
+                      className={`rounded-xl p-2 space-y-1 border ${
+                        isCurrentWs
+                          ? 'bg-slate-900/70 border-slate-700'
+                          : 'bg-slate-950 border-slate-800/70'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between px-2 py-1">
+                        <div className="flex items-center gap-2">
+                          <span className={`w-2 h-2 rounded-full ${ws.dotClass}`} />
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                            {ws.title}
+                          </span>
+                        </div>
+                        <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">
+                          {ws.tag}
+                        </span>
+                      </div>
+                      {ws.items.map((item) => {
+                        const Icon = item.icon;
+                        const active = isActive(item.href);
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setIsMobileOpen(false)}
+                            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium ${
+                              active
+                                ? 'bg-indigo-600/20 text-white font-semibold border border-indigo-500/40'
+                                : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                            }`}
+                          >
+                            <Icon className={`w-4 h-4 ${active ? 'text-indigo-400' : 'text-slate-400'}`} />
+                            <span>{item.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
               </div>
 
-              <div className="p-4 border-t border-slate-800">
+              <div className="p-3 border-t border-slate-800">
                 <Link
                   href="/nuevo-lead"
                   onClick={() => setIsMobileOpen(false)}
@@ -411,81 +566,129 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* ─── MAIN CONTENT AREA ─── */}
+        {/* ─── ÁREA PRINCIPAL ─── */}
         <div className="flex-1 flex flex-col min-w-0">
-          
-          {/* ─── GLOBAL HEADER ─── */}
-          <header className="h-16 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-20 px-4 sm:px-6 flex items-center justify-between gap-4">
-            
-            {/* Left side: Mobile trigger + Breadcrumb */}
-            <div className="flex items-center gap-3 min-w-0">
+          {/* ─── HEADER GLOBAL CON INDICADOR DE ÁREA ─── */}
+          <header className="h-16 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md sticky top-0 z-20 px-3 sm:px-6 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={() => setIsMobileOpen(true)}
-                className="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 border border-slate-800"
+                className="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-900 border border-slate-800 flex-shrink-0"
                 title="Abrir menú"
               >
                 <Menu className="w-5 h-5" />
               </button>
 
-              {/* Breadcrumb Trail */}
-              <nav className="flex items-center gap-2 text-xs text-slate-400 truncate">
-                <span className="text-slate-400 font-medium">{breadcrumbs[0]}</span>
-                <span className="text-slate-600">/</span>
+              {activeWsObj && (
+                <span
+                  className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border flex-shrink-0 ${activeWsObj.badgeClass}`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${activeWsObj.dotClass}`} />
+                  {activeWsObj.title}
+                </span>
+              )}
+
+              <nav className="flex items-center gap-1.5 text-xs text-slate-400 truncate">
+                <span className="sm:hidden text-slate-400 font-medium truncate">{breadcrumbs[0]}</span>
+                <span className="sm:hidden text-slate-600">/</span>
                 <span className="text-white font-bold tracking-tight truncate">
                   {breadcrumbs[1]}
                 </span>
               </nav>
             </div>
 
-            {/* Right side: Search shortcut, Notifications, Profile */}
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              {/* Command Palette Button */}
+            {/* Accesos rápidos de módulo en desktop + Búsqueda + Notificaciones + Perfil */}
+            <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+              {canAccessMarketing && (
+                <div className="hidden xl:flex items-center gap-1 p-1 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <Link
+                    href="/"
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                      activeWorkspace === 'ventas'
+                        ? 'bg-emerald-500/20 text-emerald-200'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Ventas
+                  </Link>
+                  <Link
+                    href="/organic"
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                      activeWorkspace === 'organico'
+                        ? 'bg-fuchsia-500/20 text-fuchsia-200'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Orgánico
+                  </Link>
+                  <Link
+                    href={role === 'admin' ? '/advertising' : '/advertising/creativos'}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                      activeWorkspace === 'ads'
+                        ? 'bg-indigo-500/20 text-indigo-200'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Meta Ads
+                  </Link>
+                  <Link
+                    href="/advertising/marketing"
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                      activeWorkspace === 'estrategia'
+                        ? 'bg-amber-500/20 text-amber-200'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Estrategia IA
+                  </Link>
+                </div>
+              )}
+
               <button
                 onClick={() => setIsCommandOpen(true)}
-                className="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 text-xs text-slate-400 hover:text-slate-200 transition-all shadow-sm"
+                className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 text-xs text-slate-400 hover:text-slate-200 transition-all shadow-sm"
               >
                 <Search className="w-3.5 h-3.5 text-slate-500" />
-                <span className="text-slate-400">Buscar o ir a...</span>
+                <span className="hidden lg:inline text-slate-400">Buscar o ir a...</span>
                 <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 bg-slate-950 border border-slate-800 rounded-md">
                   ⌘K
                 </kbd>
               </button>
 
-              {/* Mobile search button */}
               <button
                 onClick={() => setIsCommandOpen(true)}
                 className="sm:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 border border-slate-800"
-                title="Buscar (Ctrl+K)"
+                title="Buscar"
               >
                 <Search className="w-4 h-4" />
               </button>
 
-              {/* Notifications Bell */}
               <NotificationsBell />
 
-              {/* User Profile Dropdown */}
+              {/* Perfil */}
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-slate-900 transition-colors border border-transparent hover:border-slate-800"
+                  className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-900 transition-colors border border-transparent hover:border-slate-800"
                 >
                   <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center text-white text-xs font-bold shadow-md shadow-indigo-500/20">
                     {user?.email ? user.email.substring(0, 2).toUpperCase() : 'RS'}
                   </div>
                   <div className="hidden lg:flex flex-col text-left">
-                    <span className="text-xs font-semibold text-white truncate max-w-[130px]">
+                    <span className="text-xs font-semibold text-white truncate max-w-[120px]">
                       {user?.email?.split('@')[0] || 'Usuario'}
                     </span>
-                    <span className={`text-[10px] font-semibold flex items-center gap-1 ${
-                      role === 'admin' ? 'text-violet-400' : 'text-indigo-400'
-                    }`}>
+                    <span
+                      className={`text-[10px] font-semibold ${
+                        role === 'admin' ? 'text-violet-400' : 'text-indigo-400'
+                      }`}
+                    >
                       {getRoleLabel(role)}
                     </span>
                   </div>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-500 hidden sm:block" />
                 </button>
 
-                {/* Dropdown Menu */}
                 {isUserMenuOpen && (
                   <div className="absolute right-0 top-full mt-2 w-56 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl shadow-black/80 p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
                     <div className="px-3 py-2 border-b border-slate-800">
@@ -494,7 +697,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         {role === 'admin' ? 'Super Admin' : 'Asesor Comercial'}
                       </p>
                     </div>
-
                     <div className="py-1">
                       <Link
                         href="/dashboard"
@@ -505,6 +707,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         Dashboard Ejecutivo
                       </Link>
                       <Link
+                        href="/organic/publicaciones"
+                        onClick={() => setIsUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-xl transition-colors"
+                      >
+                        <Sparkles className="w-4 h-4 text-fuchsia-400" />
+                        Contenido Orgánico
+                      </Link>
+                      <Link
                         href="/nuevo-lead"
                         onClick={() => setIsUserMenuOpen(false)}
                         className="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-xl transition-colors"
@@ -513,7 +723,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         Nuevo Prospecto
                       </Link>
                     </div>
-
                     <div className="pt-1 border-t border-slate-800">
                       <button
                         onClick={handleLogout}
@@ -529,12 +738,93 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          {/* ─── PAGE CONTENT CONTAINER ─── */}
-          <main className="flex-1 flex flex-col">
-            {children}
-          </main>
+          {/* ─── CONTENIDO PRINCIPAL (padding inferior extra en móvil para la barra rápida) ─── */}
+          <main className="flex-1 flex flex-col pb-20 md:pb-0">{children}</main>
         </div>
       </div>
+
+      {/* ─── BARRA INFERIOR RÁPIDA EN MÓVIL (5 ACCESOS DIRECTOS POR PILAR) ─── */}
+      <nav
+        aria-label="Navegación rápida móvil"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-800 bg-slate-950/95 backdrop-blur-lg px-2 py-1.5"
+      >
+        <div className="grid grid-cols-5 gap-1">
+          <Link
+            href="/"
+            className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold ${
+              activeWorkspace === 'ventas' ? 'text-emerald-300 bg-emerald-500/10' : 'text-slate-400'
+            }`}
+          >
+            <KanbanSquare className="w-4 h-4 mb-0.5" />
+            Ventas
+          </Link>
+          {canAccessMarketing ? (
+            <Link
+              href="/organic"
+              className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold ${
+                activeWorkspace === 'organico' ? 'text-fuchsia-300 bg-fuchsia-500/10' : 'text-slate-400'
+              }`}
+            >
+              <Sparkles className="w-4 h-4 mb-0.5" />
+              Orgánico
+            </Link>
+          ) : (
+            <Link
+              href="/agenda"
+              className="flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-400"
+            >
+              <Calendar className="w-4 h-4 mb-0.5" />
+              Agenda
+            </Link>
+          )}
+          {canAccessMarketing ? (
+            <Link
+              href={role === 'admin' ? '/advertising' : '/advertising/creativos'}
+              className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold ${
+                activeWorkspace === 'ads' ? 'text-indigo-300 bg-indigo-500/10' : 'text-slate-400'
+              }`}
+            >
+              <Megaphone className="w-4 h-4 mb-0.5" />
+              Ads
+            </Link>
+          ) : (
+            <Link
+              href="/proyectos"
+              className="flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-400"
+            >
+              <FolderKanban className="w-4 h-4 mb-0.5" />
+              Proyectos
+            </Link>
+          )}
+          {canAccessMarketing ? (
+            <Link
+              href="/advertising/marketing"
+              className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold ${
+                activeWorkspace === 'estrategia' ? 'text-amber-300 bg-amber-500/10' : 'text-slate-400'
+              }`}
+            >
+              <Compass className="w-4 h-4 mb-0.5" />
+              IA
+            </Link>
+          ) : (
+            <Link
+              href="/tareas"
+              className="flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-400"
+            >
+              <CheckSquare className="w-4 h-4 mb-0.5" />
+              Tareas
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsMobileOpen(true)}
+            className="flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-400 hover:text-white"
+          >
+            <Menu className="w-4 h-4 mb-0.5" />
+            Menú
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

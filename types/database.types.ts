@@ -1617,3 +1617,102 @@ export interface MarketingCreativeAsset {
   created_at: string;
   updated_at: string;
 }
+
+// ─── Contenido Orgánico (Facebook Page + Instagram Business) ──
+export type OrganicChannel = 'facebook' | 'instagram' | 'both';
+export type OrganicFormat = 'text' | 'single_image' | 'carousel' | 'reel_video';
+export type OrganicPostStatus =
+  | 'borrador'
+  | 'listo'
+  | 'programado'
+  | 'publicado'
+  | 'parcial'
+  | 'error'
+  | 'archivado';
+
+export interface OrganicMediaItem {
+  url: string;
+  media_type: 'image' | 'video';
+  filename?: string | null;
+  storage_path?: string | null;
+  asset_id?: string | null;
+}
+
+export interface OrganicContentPillar {
+  id: string;
+  workspace_key: string;
+  organization_id: string | null;
+  code: string;
+  name: string;
+  description: string;
+  target_share_pct: number;
+  objective: string;
+  tone_guidelines: string | null;
+  example_hooks: string[];
+  color_token: string;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrganicPost {
+  id: string;
+  workspace_key: string;
+  organization_id: string | null;
+  post_code: string | null;
+  pillar_id: string | null;
+  pillar_code: string | null;
+  title: string;
+  channel: OrganicChannel;
+  format: OrganicFormat;
+  status: OrganicPostStatus;
+  target_vertical: string | null;
+  week_number: number | null;
+  day_slot: string | null;
+  hook: string | null;
+  caption: string;
+  hashtags: string | null;
+  cta_text: string | null;
+  visual_brief: string | null;
+  video_script: string | null;
+  media_items: OrganicMediaItem[];
+  link_url: string | null;
+  scheduled_for: string | null;
+  published_at: string | null;
+  fb_post_id: string | null;
+  fb_permalink: string | null;
+  fb_publish_error: string | null;
+  ig_media_id: string | null;
+  ig_permalink: string | null;
+  ig_publish_error: string | null;
+  metrics_snapshot: Record<string, unknown>;
+  source: 'ide_strategy' | 'crm_manual';
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrganicSocialSnapshot {
+  id: string;
+  workspace_key: string;
+  organization_id: string | null;
+  platform: 'facebook' | 'instagram';
+  external_post_id: string;
+  organic_post_id: string | null;
+  media_type: string | null;
+  caption_preview: string | null;
+  permalink: string | null;
+  thumbnail_url: string | null;
+  published_at: string | null;
+  likes_count: number;
+  comments_count: number;
+  shares_count: number;
+  reach_count: number | null;
+  impressions_count: number | null;
+  saved_count: number | null;
+  raw_metrics: Record<string, unknown>;
+  last_synced_at: string;
+  created_at: string;
+  updated_at: string;
+}
