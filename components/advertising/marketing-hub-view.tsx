@@ -42,6 +42,7 @@ import {
   ChevronDown,
   ChevronUp,
   Lightbulb,
+  Upload,
 } from 'lucide-react';
 
 const SECTION_ICONS: Record<MarketingHubSectionKey, typeof Compass> = {
@@ -585,6 +586,12 @@ export function MarketingHubView({ data }: { data: MarketingHubOverviewData }) {
 
         {isAdmin && (
           <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <Link href="/advertising/creativos">
+              <Button variant="primary" size="sm">
+                <Upload className="w-4 h-4 mr-1.5" />
+                Subir Creativos
+              </Button>
+            </Link>
             <Link href="/advertising/estrategias">
               <Button variant="secondary" size="sm">
                 <Lightbulb className="w-4 h-4 mr-1.5 text-amber-400" />
@@ -592,7 +599,7 @@ export function MarketingHubView({ data }: { data: MarketingHubOverviewData }) {
               </Button>
             </Link>
             <Link href="/advertising/campanas">
-              <Button variant="primary" size="sm">
+              <Button variant="secondary" size="sm">
                 Campañas Meta ({data.pulse.activeCampaignsCount})
                 <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
@@ -760,6 +767,29 @@ export function MarketingHubView({ data }: { data: MarketingHubOverviewData }) {
           </div>
         </div>
       </div>
+
+      {/* Banner de acceso directo a carga de creativos en pestaña Creativos */}
+      {activeSection.key === 'creativos' && (
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <p className="text-sm font-bold text-white flex items-center gap-2">
+              <Upload className="w-4 h-4 text-emerald-400" />
+              ¿Ya tienes tus imágenes o láminas generadas?
+            </p>
+            <p className="text-xs text-slate-300">
+              Sube tus 14 piezas (3 carruseles + 2 estáticos) en el Estudio de Creativos para
+              guardarlas en el CRM y sincronizar su <code className="text-emerald-300">image_hash</code>{' '}
+              con Meta Ads automáticamente.
+            </p>
+          </div>
+          <Link href="/advertising/creativos" className="shrink-0">
+            <Button variant="primary" size="sm">
+              <Upload className="w-4 h-4 mr-1.5" />
+              Ir a Subir Creativos
+            </Button>
+          </Link>
+        </div>
+      )}
 
       {/* Contenido de la Vista Activa */}
       {activeSection.key === 'operaciones' && isAdmin ? (

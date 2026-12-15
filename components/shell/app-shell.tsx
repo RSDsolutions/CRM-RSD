@@ -38,7 +38,8 @@ import {
   Send,
   Plug,
   Lightbulb,
-  Compass
+  Compass,
+  Upload
 } from 'lucide-react';
 
 interface NavItem {
@@ -70,6 +71,7 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: 'Resumen Ads', href: '/advertising', icon: BarChart3, roles: ['admin'] },
       { label: 'Marketing IA (Hub)', href: '/advertising/marketing', icon: Compass, roles: ['admin', 'comercial'] },
+      { label: 'Subir Creativos', href: '/advertising/creativos', icon: Upload, roles: ['admin', 'comercial'] },
       { label: 'Campañas Meta', href: '/advertising/campanas', icon: Megaphone, roles: ['admin'] },
       { label: 'Estrategias & Sugerencias', href: '/advertising/estrategias', icon: Lightbulb, roles: ['admin'] },
       { label: 'Leads Publicitarios', href: '/advertising/leads', icon: Users2, roles: ['admin', 'comercial'] },

@@ -22,7 +22,8 @@ import {
   Send,
   Plug,
   Lightbulb,
-  Compass
+  Compass,
+  Upload
 } from 'lucide-react';
 
 interface CommandItem {
@@ -122,6 +123,14 @@ const COMMAND_ITEMS: CommandItem[] = [
     href: '/advertising/marketing',
     icon: Compass,
     keywords: ['marketing', 'ia', 'hub', 'estrategia', 'icp', 'creativos', 'whatsapp', 'guion', 'plan', '90 dias', 'experimentos', 'reportes'],
+  },
+  {
+    id: 'advertising-creatives-studio',
+    title: 'Subir Creativos Publicitarios — Estudio R3 (14 piezas)',
+    category: 'Navegación',
+    href: '/advertising/creativos',
+    icon: Upload,
+    keywords: ['subir', 'creativos', 'imagenes', 'carrusel', 'laminas', 'r3', 'meta', 'adimages'],
   },
   {
     id: 'advertising-strategies',

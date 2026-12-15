@@ -1589,3 +1589,27 @@ export interface MarketingHubSyncRun {
   error_message: string | null;
   created_at: string;
 }
+
+export interface MarketingCreativeAsset {
+  id: string;
+  workspace_key: string;
+  organization_id: string | null;
+  slot_code: string;
+  ad_group_code: string;
+  ad_format: 'carousel_slide' | 'single_image' | 'custom';
+  slide_order: number;
+  title: string;
+  dimensions_hint: string | null;
+  storage_path: string;
+  public_url: string;
+  filename: string;
+  mime_type: string;
+  file_size_bytes: number;
+  meta_image_hash: string | null;
+  meta_image_url: string | null;
+  meta_synced_at: string | null;
+  notes: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+  updated_at: string;
+}

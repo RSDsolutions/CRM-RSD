@@ -15,6 +15,7 @@ import {
   Settings,
   Lightbulb,
   Compass,
+  Upload,
 } from 'lucide-react';
 
 interface SubnavItem {
@@ -29,6 +30,7 @@ const SUBNAV_ITEMS: SubnavItem[] = [
   { label: 'Campañas', href: '/advertising/campanas', icon: Megaphone, adminOnly: true },
   { label: 'Conjuntos', href: '/advertising/conjuntos', icon: Layers, adminOnly: true },
   { label: 'Anuncios', href: '/advertising/anuncios', icon: ImageIcon, adminOnly: true },
+  { label: 'Creativos', href: '/advertising/creativos', icon: Upload },
   { label: 'Marketing IA', href: '/advertising/marketing', icon: Compass },
   { label: 'Estrategias', href: '/advertising/estrategias', icon: Lightbulb, adminOnly: true },
   { label: 'Leads publicitarios', href: '/advertising/leads', icon: Users2 },

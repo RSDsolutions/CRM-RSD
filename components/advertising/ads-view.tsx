@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { MetaAd } from '@/types/database.types';
+import type { MarketingCreativeAsset, MetaAd } from '@/types/database.types';
+import { R3_CREATIVE_BLUEPRINTS } from '@/lib/marketing/creatives-catalog';
 import {
   createMetaAdWithCreativeAction,
   createMetaLeadFormAction,
@@ -69,9 +71,11 @@ function makeEmptySlide(idx: number): CarouselSlideDraft {
 export function AdsView({
   ads,
   writeContext,
+  creativeAssets = [],
 }: {
   ads: AdWithMetrics[];
   writeContext: MarketingWriteContextData;
+  creativeAssets?: MarketingCreativeAsset[];
 }) {
   const router = useRouter();
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -134,6 +138,62 @@ export function AdsView({
             : 'LEARN_MORE',
       leadGenFormId: mode === 'lead_form' ? prev.leadGenFormId || writeContext.forms[0]?.meta_form_id || '' : '',
     }));
+  };
+
+  const applyBlueprintFromLibrary = (adGroupCode: string) => {
+    const bp = R3_CREATIVE_BLUEPRINTS.find((b) => b.adGroupCode === adGroupCode);
+    if (!bp) return;
+    const bySlot = new Map(creativeAssets.map((a) => [a.slot_code, a]));
+    const isCarouselBp = bp.slots.length > 1;
+
+    setCreativeFormat(isCarouselBp ? 'carousel' : 'single');
+    switchDestination(bp.campaignChannel);
+
+    if (isCarouselBp) {
+      setSlides(
+        bp.slots.map((slot, idx) => {
+          const asset = bySlot.get(slot.slotCode);
+          return {
+            id: `bp-${slot.slotCode}-${idx}`,
+            imageHash: asset?.meta_image_hash || '',
+            previewUrl: asset?.public_url || null,
+            headline: slot.metaSlideHeadline,
+            description: slot.metaSlideDescription,
+            isUploading: false,
+          };
+        })
+      );
+      setPreviewUrl(null);
+      setCreateForm((prev) => ({
+        ...prev,
+        adName: bp.adGroupCode,
+        imageHash: '',
+        primaryText: bp.primaryText,
+        headline: bp.headline,
+        description: bp.description,
+      }));
+    } else {
+      const onlySlot = bp.slots[0];
+      const asset = onlySlot ? bySlot.get(onlySlot.slotCode) : undefined;
+      setPreviewUrl(asset?.public_url || null);
+      setCreateForm((prev) => ({
+        ...prev,
+        adName: bp.adGroupCode,
+        imageHash: asset?.meta_image_hash || '',
+        primaryText: bp.primaryText,
+        headline: bp.headline,
+        description: bp.description,
+      }));
+    }
+
+    const loadedCount = bp.slots.filter((s) => Boolean(bySlot.get(s.slotCode)?.meta_image_hash)).length;
+    setFeedback({
+      type: loadedCount === bp.slots.length ? 'ok' : 'err',
+      text:
+        loadedCount === bp.slots.length
+          ? `Plantilla "${bp.adGroupCode}" cargada con ${loadedCount}/${bp.slots.length} imágenes de Meta listas.`
+          : `Plantilla "${bp.adGroupCode}" cargada (${loadedCount}/${bp.slots.length} imágenes listas en Meta). Sube las faltantes en /advertising/creativos o aquí abajo.`,
+    });
   };
 
   const uploadFileToMeta = async (file: File) => {
@@ -380,6 +440,15 @@ export function AdsView({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          <Link href="/advertising/creativos">
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<Upload className="w-3.5 h-3.5 text-emerald-400" />}
+            >
+              Subir Creativos ({creativeAssets.length})
+            </Button>
+          </Link>
           <Button
             variant="secondary"
             size="sm"
@@ -533,6 +602,37 @@ export function AdsView({
             </div>
 
             <form onSubmit={handleCreateAd} className="space-y-4 text-xs">
+              {/* Autocompletar 1 clic desde Biblioteca de Creativos Subidos */}
+              <div className="p-3 rounded-xl bg-indigo-500/[0.07] border border-indigo-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p className="font-bold text-indigo-200 text-[11px]">
+                    Cargar plantilla R3 + imágenes subidas en 1 clic
+                  </p>
+                  <p className="text-[10px] text-slate-400">
+                    Autocompleta láminas, image_hash, copy, titular y mensaje WhatsApp desde /advertising/creativos.
+                  </p>
+                </div>
+                <select
+                  defaultValue=""
+                  onChange={(e) => {
+                    if (e.target.value) applyBlueprintFromLibrary(e.target.value);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-slate-950 border border-indigo-500/40 text-white text-[11px] font-semibold"
+                >
+                  <option value="">Elegir anuncio R3...</option>
+                  {R3_CREATIVE_BLUEPRINTS.map((bp) => {
+                    const readyCount = bp.slots.filter((s) =>
+                      creativeAssets.some((a) => a.slot_code === s.slotCode && a.meta_image_hash)
+                    ).length;
+                    return (
+                      <option key={bp.adGroupCode} value={bp.adGroupCode}>
+                        {bp.adGroupCode} ({readyCount}/{bp.slots.length} en Meta)
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
               {/* Selectores rápidos de Formato y Destino */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
