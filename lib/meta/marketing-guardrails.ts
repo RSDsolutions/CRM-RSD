@@ -232,14 +232,18 @@ export function buildMetaAdSetCreatePayload(
   const ageMin = Math.max(18, Math.min(65, Math.floor(input.ageMin ?? 22)));
   const ageMax = Math.max(ageMin, Math.min(65, Math.floor(input.ageMax ?? 58)));
 
+  const useAdvantageAudience = input.advantageAudience !== false;
   const targeting: Record<string, unknown> = {
     geo_locations: {
       countries: normalizedCountries,
     },
     age_min: ageMin,
-    age_max: ageMax,
+    // Meta Marketing API v26.0 (subcode 1870189): con Advantage+ Audience activo, age_max debe ser 65
+    // y el límite superior deseado se pasa como sugerencia en age_range.
+    age_max: useAdvantageAudience ? 65 : ageMax,
+    ...(useAdvantageAudience && ageMax < 65 ? { age_range: [ageMin, ageMax] } : {}),
     targeting_automation: {
-      advantage_audience: input.advantageAudience === false ? 0 : 1,
+      advantage_audience: useAdvantageAudience ? 1 : 0,
     },
   };
 

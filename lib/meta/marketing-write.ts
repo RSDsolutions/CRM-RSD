@@ -104,6 +104,9 @@ function formatMetaWriteError(err: unknown): string {
     if (err.subcode === 1815089) {
       return 'La Página de Facebook aún no ha aceptado los Términos de Servicio de Lead Ads. Acéptalos primero en https://www.facebook.com/ads/leadgen/tos y vuelve a intentar.';
     }
+    if (err.subcode === 1885183) {
+      return 'La App de Meta está en Modo Desarrollo. Cambia el interruptor superior de tu App en Meta for Developers a Modo Activo (Live / Público) para crear anuncios.';
+    }
     const codePart = err.code ? ` (Meta code ${err.code}${err.subcode ? `/${err.subcode}` : ''})` : '';
     return sanitizeForLog(`${err.message}${codePart}`);
   }
@@ -1181,8 +1184,9 @@ export async function createMetaLeadFormInApi(params: {
         meta_page_id: params.pageId.trim(),
         name: params.name.trim(),
         status: 'ACTIVE',
-        questions_schema: questions,
-        last_synced_at: new Date().toISOString(),
+        locale: 'ES_LA',
+        questions,
+        is_active: true,
       },
       { onConflict: 'workspace_key,meta_form_id' }
     );

@@ -89,7 +89,8 @@ describe('Meta Marketing API v26.0 Write Guardrails & Payloads', () => {
     expect(adset.targeting).toEqual({
       geo_locations: { countries: ['EC'] },
       age_min: 25,
-      age_max: 55,
+      age_max: 65,
+      age_range: [25, 55],
       targeting_automation: { advantage_audience: 1 },
     });
   });
