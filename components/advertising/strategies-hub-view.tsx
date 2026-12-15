@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition, useMemo } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type {
   MetaCampaignAttributionRow,
@@ -39,6 +40,7 @@ import {
   History,
   Target,
   X,
+  Compass,
 } from 'lucide-react';
 
 const EXECUTABLE_ACTIONS = new Set<MetaSuggestionActionType>([
@@ -379,6 +381,15 @@ export function StrategiesHubView({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          <Link href="/advertising/marketing">
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<Compass className="w-3.5 h-3.5 text-indigo-400" />}
+            >
+              Centro Marketing IA
+            </Button>
+          </Link>
           <Button
             variant="secondary"
             size="sm"

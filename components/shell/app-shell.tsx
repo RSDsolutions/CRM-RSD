@@ -37,7 +37,8 @@ import {
   GitBranch,
   Send,
   Plug,
-  Lightbulb
+  Lightbulb,
+  Compass
 } from 'lucide-react';
 
 interface NavItem {
@@ -68,6 +69,7 @@ const NAV_SECTIONS: NavSection[] = [
     title: 'RSD Advertising',
     items: [
       { label: 'Resumen Ads', href: '/advertising', icon: BarChart3, roles: ['admin'] },
+      { label: 'Marketing IA (Hub)', href: '/advertising/marketing', icon: Compass, roles: ['admin', 'comercial'] },
       { label: 'Campañas Meta', href: '/advertising/campanas', icon: Megaphone, roles: ['admin'] },
       { label: 'Estrategias & Sugerencias', href: '/advertising/estrategias', icon: Lightbulb, roles: ['admin'] },
       { label: 'Leads Publicitarios', href: '/advertising/leads', icon: Users2, roles: ['admin', 'comercial'] },

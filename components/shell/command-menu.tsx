@@ -21,7 +21,8 @@ import {
   Megaphone,
   Send,
   Plug,
-  Lightbulb
+  Lightbulb,
+  Compass
 } from 'lucide-react';
 
 interface CommandItem {
@@ -113,6 +114,14 @@ const COMMAND_ITEMS: CommandItem[] = [
     href: '/advertising',
     icon: Megaphone,
     keywords: ['meta', 'facebook', 'instagram', 'ads', 'advertising', 'publicidad', 'roas', 'cpl'],
+  },
+  {
+    id: 'advertising-marketing-hub',
+    title: 'Centro de Marketing IA — Estrategia, ICPs, Creativos & WhatsApp',
+    category: 'Navegación',
+    href: '/advertising/marketing',
+    icon: Compass,
+    keywords: ['marketing', 'ia', 'hub', 'estrategia', 'icp', 'creativos', 'whatsapp', 'guion', 'plan', '90 dias', 'experimentos', 'reportes'],
   },
   {
     id: 'advertising-strategies',

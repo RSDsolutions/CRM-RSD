@@ -1435,6 +1435,7 @@ export interface MetaMarketingStrategy {
   id: string;
   workspace_key: string;
   organization_id: string | null;
+  ide_slug?: string | null;
   title: string;
   service_line: string;
   status: MetaMarketingStrategyStatus;
@@ -1518,6 +1519,72 @@ export interface MetaWriteAuditLog {
   before_state: Record<string, unknown>;
   after_state: Record<string, unknown>;
   meta_response: Record<string, unknown>;
+  status: 'succeeded' | 'failed';
+  error_message: string | null;
+  created_at: string;
+}
+
+// ─── Centro de Marketing IA (IDE → CRM Web Hub) ──────────────
+export type MarketingHubSectionKey =
+  | 'panorama'
+  | 'estrategia'
+  | 'mercado'
+  | 'creativos'
+  | 'experimentos'
+  | 'reportes'
+  | 'operaciones';
+
+export type MarketingHubDocStatus =
+  | 'borrador'
+  | 'en_revision'
+  | 'aprobado'
+  | 'activo'
+  | 'archivado';
+
+export interface MarketingHubHighlight {
+  label: string;
+  value: string;
+  helper?: string;
+  tone?: 'indigo' | 'emerald' | 'amber' | 'rose' | 'purple' | 'slate';
+}
+
+export interface MarketingHubDocument {
+  id: string;
+  workspace_key: string;
+  organization_id: string | null;
+  slug: string;
+  section_key: MarketingHubSectionKey;
+  title: string;
+  subtitle: string | null;
+  summary: string | null;
+  source_path: string | null;
+  version_label: string;
+  status: MarketingHubDocStatus;
+  owner_agent: string | null;
+  highlights: MarketingHubHighlight[];
+  structured_data: Record<string, unknown>;
+  content_markdown: string;
+  content_hash: string | null;
+  display_order: number;
+  last_synced_at: string;
+  synced_from: string;
+  approved_by: string | null;
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MarketingHubSyncRun {
+  id: string;
+  workspace_key: string;
+  organization_id: string | null;
+  sync_source: string;
+  release_label: string | null;
+  notes: string | null;
+  docs_upserted: number;
+  strategies_upserted: number;
+  suggestions_upserted: number;
+  changed_slugs: string[];
   status: 'succeeded' | 'failed';
   error_message: string | null;
   created_at: string;
