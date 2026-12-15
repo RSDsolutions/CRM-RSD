@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { UserRole } from '@/types/database.types';
@@ -42,6 +43,7 @@ const SUBNAV_ITEMS: SubnavItem[] = [
 
 export function AdvertisingSubnav({ role }: { role: UserRole }) {
   const pathname = usePathname();
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const visibleItems = SUBNAV_ITEMS.filter((item) => !item.adminOnly || role === 'admin');
 
   const isItemActive = (href: string) => {
@@ -49,10 +51,23 @@ export function AdvertisingSubnav({ role }: { role: UserRole }) {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  // En móvil la barra es desplazable: centra automáticamente la pestaña activa para que siempre sea visible
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const activeEl = scroller.querySelector<HTMLElement>('[data-active="true"]');
+    if (!activeEl) return;
+    const target = activeEl.offsetLeft - scroller.clientWidth / 2 + activeEl.clientWidth / 2;
+    scroller.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+  }, [pathname]);
+
   return (
-    <div className="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-1.5 overflow-x-auto py-2.5 no-scrollbar">
+    <div className="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-sm sticky top-16 z-10">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 relative">
+        <div
+          ref={scrollerRef}
+          className="flex items-center gap-1.5 overflow-x-auto py-2.5 no-scrollbar scroll-smooth snap-x"
+        >
           {visibleItems.map((item) => {
             const Icon = item.icon;
             const active = isItemActive(item.href);
@@ -60,7 +75,8 @@ export function AdvertisingSubnav({ role }: { role: UserRole }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
+                data-active={active ? 'true' : 'false'}
+                className={`snap-start shrink-0 inline-flex items-center gap-2 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
                   active
                     ? 'bg-indigo-500/15 text-white border-indigo-500/40 shadow-sm'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900 border-transparent'
@@ -72,6 +88,8 @@ export function AdvertisingSubnav({ role }: { role: UserRole }) {
             );
           })}
         </div>
+        {/* Indicador visual de que hay más pestañas a la derecha (solo móvil) */}
+        <div className="pointer-events-none absolute right-0 top-0 h-full w-8 bg-gradient-to-l from-slate-950 to-transparent md:hidden" />
       </div>
     </div>
   );

@@ -51,14 +51,14 @@ export function HelpInfoButton({
 
       {open && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4"
           onClick={() => setOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-labelledby={`help-title-${spec.id}`}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl overflow-hidden text-left"
+            className="w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl text-left"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-5 py-4 border-b border-slate-800 bg-slate-950/70 flex items-start justify-between gap-3">
@@ -168,7 +168,7 @@ export function HelpGuideDialogButton({
 
       {open && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4"
           onClick={() => setOpen(false)}
           role="dialog"
           aria-modal="true"

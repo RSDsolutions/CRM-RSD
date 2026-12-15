@@ -31,6 +31,7 @@ import {
   MessageSquare,
   FileSpreadsheet,
   Trash2,
+  Video,
 } from 'lucide-react';
 
 export interface AdWithMetrics extends MetaAd {
@@ -84,7 +85,7 @@ export function AdsView({
 
   const [showCreate, setShowCreate] = useState(false);
   const [showCreateFormModal, setShowCreateFormModal] = useState(false);
-  const [creativeFormat, setCreativeFormat] = useState<'single' | 'carousel'>('carousel');
+  const [creativeFormat, setCreativeFormat] = useState<'single' | 'carousel' | 'video'>('video');
   const [destinationMode, setDestinationMode] = useState<'whatsapp' | 'lead_form' | 'website'>(
     'whatsapp'
   );
@@ -94,6 +95,8 @@ export function AdsView({
     metaAdSetId: writeContext.adSets[0]?.meta_adset_id || '',
     adName: '',
     imageHash: '',
+    videoId: '',
+    videoThumbnailUrl: '',
     primaryText: '',
     headline: '',
     description: '',
@@ -145,8 +148,13 @@ export function AdsView({
     if (!bp) return;
     const bySlot = new Map(creativeAssets.map((a) => [a.slot_code, a]));
     const isCarouselBp = bp.slots.length > 1;
+    const onlySlot = bp.slots[0];
+    const onlyAsset = onlySlot ? bySlot.get(onlySlot.slotCode) : undefined;
+    const isVideoBp =
+      !isCarouselBp &&
+      (onlyAsset?.media_type === 'video' || bp.recommendedFormat === 'video');
 
-    setCreativeFormat(isCarouselBp ? 'carousel' : 'single');
+    setCreativeFormat(isCarouselBp ? 'carousel' : isVideoBp ? 'video' : 'single');
     switchDestination(bp.campaignChannel);
 
     if (isCarouselBp) {
@@ -168,31 +176,48 @@ export function AdsView({
         ...prev,
         adName: bp.adGroupCode,
         imageHash: '',
+        videoId: '',
+        videoThumbnailUrl: '',
+        primaryText: bp.primaryText,
+        headline: bp.headline,
+        description: bp.description,
+      }));
+    } else if (isVideoBp) {
+      setPreviewUrl(onlyAsset?.public_url || null);
+      setCreateForm((prev) => ({
+        ...prev,
+        adName: bp.adGroupCode,
+        imageHash: onlyAsset?.meta_image_hash || '',
+        videoId: onlyAsset?.meta_video_id || '',
+        videoThumbnailUrl: onlyAsset?.thumbnail_url || '',
         primaryText: bp.primaryText,
         headline: bp.headline,
         description: bp.description,
       }));
     } else {
-      const onlySlot = bp.slots[0];
-      const asset = onlySlot ? bySlot.get(onlySlot.slotCode) : undefined;
-      setPreviewUrl(asset?.public_url || null);
+      setPreviewUrl(onlyAsset?.public_url || null);
       setCreateForm((prev) => ({
         ...prev,
         adName: bp.adGroupCode,
-        imageHash: asset?.meta_image_hash || '',
+        imageHash: onlyAsset?.meta_image_hash || '',
+        videoId: '',
+        videoThumbnailUrl: '',
         primaryText: bp.primaryText,
         headline: bp.headline,
         description: bp.description,
       }));
     }
 
-    const loadedCount = bp.slots.filter((s) => Boolean(bySlot.get(s.slotCode)?.meta_image_hash)).length;
+    const loadedCount = bp.slots.filter((s) => {
+      const a = bySlot.get(s.slotCode);
+      return Boolean(a?.meta_image_hash || a?.meta_video_id);
+    }).length;
     setFeedback({
       type: loadedCount === bp.slots.length ? 'ok' : 'err',
       text:
         loadedCount === bp.slots.length
-          ? `Plantilla "${bp.adGroupCode}" cargada con ${loadedCount}/${bp.slots.length} imágenes de Meta listas.`
-          : `Plantilla "${bp.adGroupCode}" cargada (${loadedCount}/${bp.slots.length} imágenes listas en Meta). Sube las faltantes en /advertising/creativos o aquí abajo.`,
+          ? `Plantilla "${bp.adGroupCode}" cargada con ${loadedCount}/${bp.slots.length} creativos listos en Meta.`
+          : `Plantilla "${bp.adGroupCode}" cargada (${loadedCount}/${bp.slots.length} listos en Meta). Sube el archivo faltante en /advertising/creativos.`,
     });
   };
 
@@ -295,7 +320,10 @@ export function AdsView({
       const res = await createMetaAdWithCreativeAction({
         metaAdSetId: createForm.metaAdSetId,
         adName: createForm.adName,
-        imageHash: creativeFormat === 'single' ? createForm.imageHash : null,
+        imageHash: creativeFormat !== 'carousel' ? createForm.imageHash || null : null,
+        videoId: creativeFormat === 'video' ? createForm.videoId.trim() || null : null,
+        videoThumbnailUrl:
+          creativeFormat === 'video' ? createForm.videoThumbnailUrl.trim() || null : null,
         carouselCards: preparedSlides,
         primaryText: createForm.primaryText,
         headline:
@@ -414,9 +442,14 @@ export function AdsView({
   const anySlideUploading = slides.some((s) => s.isUploading);
   const validSlidesCount = slides.filter((s) => s.imageHash.trim()).length;
   const canSubmitAd =
-    creativeFormat === 'carousel'
+    creativeFormat === 'video'
+      ? Boolean(createForm.videoId.trim())
+      : creativeFormat === 'carousel'
       ? validSlidesCount >= 2 && !anySlideUploading
       : Boolean(createForm.imageHash.trim()) && !isUploadingSingle;
+
+  const uploadedVideos = creativeAssets.filter((a) => a.media_type === 'video' && a.meta_video_id);
+  const uploadedImages = creativeAssets.filter((a) => a.media_type !== 'video' && a.meta_image_hash);
 
   return (
     <div className="space-y-5 pb-12">
@@ -580,8 +613,8 @@ export function AdsView({
 
       {/* MODAL CREAR ANUNCIO + CREATIVO (IMAGEN ÚNICA O CARRUSEL + WHATSAPP / LEAD FORM) */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-6 space-y-4 my-6 max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="w-full max-w-3xl rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-4 sm:p-6 space-y-4 my-0 sm:my-6 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-black text-white">
@@ -622,7 +655,9 @@ export function AdsView({
                   <option value="">Elegir anuncio R3...</option>
                   {R3_CREATIVE_BLUEPRINTS.map((bp) => {
                     const readyCount = bp.slots.filter((s) =>
-                      creativeAssets.some((a) => a.slot_code === s.slotCode && a.meta_image_hash)
+                      creativeAssets.some(
+                        (a) => a.slot_code === s.slotCode && (a.meta_image_hash || a.meta_video_id)
+                      )
                     ).length;
                     return (
                       <option key={bp.adGroupCode} value={bp.adGroupCode}>
@@ -637,32 +672,44 @@ export function AdsView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block">
-                    Formato Creativo
+                    Formato Creativo (Sin límites)
                   </span>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setCreativeFormat('video')}
+                      className={`px-2 py-1.5 rounded-lg font-semibold flex items-center justify-center gap-1 border ${
+                        creativeFormat === 'video'
+                          ? 'bg-purple-500/20 border-purple-500/50 text-white'
+                          : 'bg-slate-900 border-slate-800 text-slate-400'
+                      }`}
+                    >
+                      <Video className="w-3.5 h-3.5" />
+                      Video
+                    </button>
                     <button
                       type="button"
                       onClick={() => setCreativeFormat('carousel')}
-                      className={`px-2.5 py-1.5 rounded-lg font-semibold flex items-center justify-center gap-1.5 border ${
+                      className={`px-2 py-1.5 rounded-lg font-semibold flex items-center justify-center gap-1 border ${
                         creativeFormat === 'carousel'
                           ? 'bg-indigo-500/20 border-indigo-500/50 text-white'
                           : 'bg-slate-900 border-slate-800 text-slate-400'
                       }`}
                     >
                       <Layers className="w-3.5 h-3.5" />
-                      Carrusel (2–5)
+                      Carrusel
                     </button>
                     <button
                       type="button"
                       onClick={() => setCreativeFormat('single')}
-                      className={`px-2.5 py-1.5 rounded-lg font-semibold flex items-center justify-center gap-1.5 border ${
+                      className={`px-2 py-1.5 rounded-lg font-semibold flex items-center justify-center gap-1 border ${
                         creativeFormat === 'single'
                           ? 'bg-indigo-500/20 border-indigo-500/50 text-white'
                           : 'bg-slate-900 border-slate-800 text-slate-400'
                       }`}
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
-                      Imagen Única
+                      Estático
                     </button>
                   </div>
                 </div>
@@ -709,8 +756,74 @@ export function AdsView({
                 </div>
               </div>
 
-              {/* Subida de imágenes: Carrusel o Imagen Única */}
-              {creativeFormat === 'carousel' ? (
+              {/* Subida / Selección de Creativo: Video, Carrusel o Estático */}
+              {creativeFormat === 'video' ? (
+                <div className="p-4 rounded-xl bg-purple-500/[0.06] border border-purple-500/25 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <p className="font-bold text-white flex items-center gap-1.5">
+                        <Video className="w-3.5 h-3.5 text-purple-400" /> Video Creativo (Meta video_id · Reels 9:16 / Feed)
+                      </p>
+                      <p className="text-[10px] text-slate-400">
+                        Sube videos MP4/MOV hasta 50 MB en <Link href="/advertising/creativos" className="text-purple-300 underline">/advertising/creativos</Link> y selecciónalos aquí al instante.
+                      </p>
+                    </div>
+                    {uploadedVideos.length > 0 && (
+                      <select
+                        value={createForm.videoId}
+                        onChange={(e) => {
+                          const chosen = uploadedVideos.find((v) => v.meta_video_id === e.target.value);
+                          setCreateForm((prev) => ({
+                            ...prev,
+                            videoId: e.target.value,
+                            videoThumbnailUrl: chosen?.thumbnail_url || prev.videoThumbnailUrl,
+                          }));
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-purple-500/40 text-white text-[11px]"
+                      >
+                        <option value="">Elegir video subido ({uploadedVideos.length})</option>
+                        {uploadedVideos.map((v) => (
+                          <option key={v.id} value={v.meta_video_id!}>
+                            {v.slot_code} · {v.title}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] text-slate-300 mb-1">
+                        Meta Video ID *
+                      </label>
+                      <input
+                        required={creativeFormat === 'video'}
+                        value={createForm.videoId}
+                        onChange={(e) => setCreateForm({ ...createForm, videoId: e.target.value })}
+                        placeholder="Ej. 123456789012345"
+                        className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white font-mono text-[11px]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-slate-300 mb-1">
+                        Portada / Miniatura (image_hash opcional)
+                      </label>
+                      <select
+                        value={createForm.imageHash}
+                        onChange={(e) => setCreateForm({ ...createForm, imageHash: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px]"
+                      >
+                        <option value="">Usar miniatura automática de Meta</option>
+                        {uploadedImages.map((img) => (
+                          <option key={img.id} value={img.meta_image_hash!}>
+                            {img.slot_code} · {img.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              ) : creativeFormat === 'carousel' ? (
                 <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div>
@@ -1141,8 +1254,8 @@ export function AdsView({
 
       {/* MODAL CREAR FORMULARIO INSTANTÁNEO LEAD ADS */}
       {showCreateFormModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-lg rounded-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-slate-900 border border-slate-800 shadow-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-black text-white">
@@ -1249,8 +1362,8 @@ export function AdsView({
 
       {/* MODAL CONFIRMACIÓN ESTADO */}
       {statusConfirm && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-md rounded-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-slate-900 border border-slate-800 shadow-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="p-2 rounded-xl bg-amber-500/15 text-amber-400">
                 <AlertTriangle className="w-5 h-5" />

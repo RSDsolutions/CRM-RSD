@@ -1674,7 +1674,7 @@ ${current.operational_flow || diagnostic?.current_workflow || 'No especificado'}
                         1. Identidad Empresarial y Contacto Directo
                       </span>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-slate-400 mb-1 font-semibold">Nombre Comercial</label>
                           <input
@@ -1786,7 +1786,7 @@ ${current.operational_flow || diagnostic?.current_workflow || 'No especificado'}
                         />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-slate-400 mb-1 font-semibold">Modelo de Negocio</label>
                           <input
@@ -1853,7 +1853,7 @@ ${current.operational_flow || diagnostic?.current_workflow || 'No especificado'}
                         />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-slate-400 mb-1 font-semibold">Cuellos de Botella Operativos</label>
                           <textarea
@@ -1895,7 +1895,7 @@ ${current.operational_flow || diagnostic?.current_workflow || 'No especificado'}
                         4. Herramientas Actuales y Flujo Operativo Paso a Paso
                       </span>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-slate-400 mb-1 font-semibold">Herramientas que Usan Hoy</label>
                           <input
@@ -1939,7 +1939,7 @@ ${current.operational_flow || diagnostic?.current_workflow || 'No especificado'}
                         5. Solución Tecnológica Propuesta y Requerimientos
                       </span>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-slate-400 mb-1 font-semibold">Solución Recomendada (Robinson)</label>
                           <input
@@ -2026,7 +2026,7 @@ ${current.operational_flow || diagnostic?.current_workflow || 'No especificado'}
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-slate-400 mb-1 font-semibold">Identidad Visual / Colores / Logo</label>
                           <input

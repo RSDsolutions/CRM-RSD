@@ -299,6 +299,8 @@ export async function createMetaAdWithCreativeAction(input: {
   metaAdSetId: string;
   adName: string;
   imageHash?: string | null;
+  videoId?: string | null;
+  videoThumbnailUrl?: string | null;
   carouselCards?: CreativeCarouselCardInput[];
   primaryText: string;
   headline: string;

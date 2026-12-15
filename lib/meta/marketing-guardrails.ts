@@ -312,6 +312,8 @@ export interface CreateAdCreativePayloadInput {
   pageId: string;
   instagramActorId?: string | null;
   imageHash?: string | null;
+  videoId?: string | null;
+  videoThumbnailUrl?: string | null;
   carouselCards?: CreativeCarouselCardInput[];
   primaryText: string;
   headline: string;
@@ -324,7 +326,7 @@ export interface CreateAdCreativePayloadInput {
 
 /**
  * Construye el payload oficial de Meta Marketing API v26.0 para crear un Ad Creative:
- * - Soporta Imagen Única (image_hash) y Carrusel multi-lámina (2 a 10 child_attachments).
+ * - Soporta Video (video_data con video_id + miniatura), Imagen Única (image_hash) y Carrusel (2 a 10 child_attachments).
  * - Soporta Click-to-WhatsApp nativo (WHATSAPP_MESSAGE + app_destination WHATSAPP + page_welcome_message).
  * - Soporta Meta Lead Ads con Formulario Instantáneo (lead_gen_form_id).
  */
@@ -339,9 +341,14 @@ export function buildMetaAdCreativePayload(
   }
 
   const cards = (input.carouselCards || []).filter((c) => c.imageHash?.trim());
-  const isCarousel = cards.length > 0;
+  const isVideo = Boolean(input.videoId?.trim());
+  const isCarousel = !isVideo && cards.length > 0;
 
-  if (isCarousel) {
+  if (isVideo) {
+    if (input.headline.trim().length < 3) {
+      throw new Error('El titular (headline) del anuncio de video debe tener al menos 3 caracteres.');
+    }
+  } else if (isCarousel) {
     if (cards.length < 2 || cards.length > 10) {
       throw new Error('Un anuncio de Carrusel en Meta requiere entre 2 y 10 láminas con imagen subida.');
     }
@@ -353,7 +360,7 @@ export function buildMetaAdCreativePayload(
     }
   } else {
     if (!input.imageHash?.trim()) {
-      throw new Error('Se requiere subir una imagen válida (image_hash) antes de crear el creativo.');
+      throw new Error('Se requiere subir una imagen válida (image_hash) o video (video_id) antes de crear el creativo.');
     }
     if (input.headline.trim().length < 3) {
       throw new Error('El titular (headline) del anuncio debe tener al menos 3 caracteres.');
@@ -386,54 +393,80 @@ export function buildMetaAdCreativePayload(
     value: ctaValue,
   };
 
-  const linkData: Record<string, unknown> = {
-    message: input.primaryText.trim(),
-    link: cleanUrl,
-    call_to_action: callToAction,
-  };
-
-  if (isCarousel) {
-    linkData.child_attachments = cards.map((card) => {
-      const attachment: Record<string, unknown> = {
-        image_hash: card.imageHash.trim(),
-        name: card.headline.trim(),
-        link: card.link?.trim() || cleanUrl,
-        call_to_action: callToAction,
-      };
-      if (card.description?.trim()) {
-        attachment.description = card.description.trim();
-      }
-      return attachment;
-    });
-    linkData.multi_share_end_card = false;
-    linkData.multi_share_optimized = false;
-  } else {
-    linkData.image_hash = input.imageHash!.trim();
-    linkData.name = input.headline.trim();
-    if (input.description?.trim()) {
-      linkData.description = input.description.trim();
-    }
-  }
-
-  if (isWhatsAppCta && input.whatsappWelcomeMessage?.trim()) {
-    linkData.page_welcome_message = JSON.stringify({
-      type: 'VISUAL_EDITOR',
-      version: 2,
-      landing_screen_type: 'welcome_message',
-      media_type: 'text',
-      text_format: {
-        customer_action_type: 'autofill_message',
-        message: {
-          text: input.whatsappWelcomeMessage.trim(),
-        },
-      },
-    });
-  }
+  const welcomeMessageJson =
+    isWhatsAppCta && input.whatsappWelcomeMessage?.trim()
+      ? JSON.stringify({
+          type: 'VISUAL_EDITOR',
+          version: 2,
+          landing_screen_type: 'welcome_message',
+          media_type: 'text',
+          text_format: {
+            customer_action_type: 'autofill_message',
+            message: {
+              text: input.whatsappWelcomeMessage.trim(),
+            },
+          },
+        })
+      : null;
 
   const objectStorySpec: Record<string, unknown> = {
     page_id: input.pageId.trim(),
-    link_data: linkData,
   };
+
+  if (isVideo) {
+    const videoData: Record<string, unknown> = {
+      video_id: input.videoId!.trim(),
+      message: input.primaryText.trim(),
+      title: input.headline.trim(),
+      call_to_action: callToAction,
+    };
+    if (input.description?.trim()) {
+      videoData.link_description = input.description.trim();
+    }
+    if (input.imageHash?.trim()) {
+      videoData.image_hash = input.imageHash.trim();
+    } else if (input.videoThumbnailUrl?.trim()) {
+      videoData.image_url = input.videoThumbnailUrl.trim();
+    }
+    if (welcomeMessageJson) {
+      videoData.page_welcome_message = welcomeMessageJson;
+    }
+    objectStorySpec.video_data = videoData;
+  } else {
+    const linkData: Record<string, unknown> = {
+      message: input.primaryText.trim(),
+      link: cleanUrl,
+      call_to_action: callToAction,
+    };
+
+    if (isCarousel) {
+      linkData.child_attachments = cards.map((card) => {
+        const attachment: Record<string, unknown> = {
+          image_hash: card.imageHash.trim(),
+          name: card.headline.trim(),
+          link: card.link?.trim() || cleanUrl,
+          call_to_action: callToAction,
+        };
+        if (card.description?.trim()) {
+          attachment.description = card.description.trim();
+        }
+        return attachment;
+      });
+      linkData.multi_share_end_card = false;
+      linkData.multi_share_optimized = false;
+    } else {
+      linkData.image_hash = input.imageHash!.trim();
+      linkData.name = input.headline.trim();
+      if (input.description?.trim()) {
+        linkData.description = input.description.trim();
+      }
+    }
+
+    if (welcomeMessageJson) {
+      linkData.page_welcome_message = welcomeMessageJson;
+    }
+    objectStorySpec.link_data = linkData;
+  }
 
   if (input.instagramActorId?.trim()) {
     objectStorySpec.instagram_user_id = input.instagramActorId.trim();

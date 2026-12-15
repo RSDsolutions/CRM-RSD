@@ -68,7 +68,7 @@ export function DeliveriesSection({ projectId, deliveries, isCompleted }: Delive
       {showNewForm && (
         <form onSubmit={handleCreateDelivery} className="p-4 bg-slate-800/30 border-b border-slate-800 space-y-3">
           <input type="hidden" name="project_id" value={projectId} />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input name="title" required placeholder="Título de entrega (Ej. Beta 1.0)" className="bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs text-white" />
             <input name="version" placeholder="Versión (Opcional)" className="bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs text-white" />
           </div>
@@ -130,7 +130,7 @@ export function DeliveriesSection({ projectId, deliveries, isCompleted }: Delive
                     {showAcceptForm === delivery.id ? (
                       <form onSubmit={(e) => handleCreateAcceptance(e, delivery.id)} className="bg-slate-800/40 p-3 rounded-lg border border-slate-700">
                         <input type="hidden" name="project_id" value={projectId} />
-                        <div className="grid grid-cols-2 gap-3 mb-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
                           <select name="status" className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" required>
                             <option value="">Seleccionar Estado...</option>
                             <option value="Aceptada">Aceptada</option>

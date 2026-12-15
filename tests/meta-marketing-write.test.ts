@@ -144,6 +144,51 @@ describe('Meta Marketing API v26.0 Write Guardrails & Payloads', () => {
     expect(typeof linkData.page_welcome_message).toBe('string');
     expect(String(linkData.page_welcome_message)).toContain('autofill_message');
   });
+
+  it('builds compliant v26.0 Video Ad creatives for both WhatsApp and Lead Ads Instant Form', () => {
+    const waVideo = buildMetaAdCreativePayload({
+      name: 'R3_WA_CITAS_Video_Reels',
+      pageId: '1158085834062627',
+      instagramActorId: '17841479281813937',
+      videoId: '987654321000111',
+      videoThumbnailUrl: 'https://cdn.example.com/thumb.jpg',
+      primaryText: 'Sistema de Citas a medida por $175 contraentrega en Ecuador.',
+      headline: 'Sistema de Citas $175',
+      description: 'Demo en 48h · Entrega en 72h',
+      callToActionType: 'WHATSAPP_MESSAGE',
+      whatsappWelcomeMessage: '¡Hola! ¿De qué rubro es tu negocio?',
+    });
+
+    const waSpec = waVideo.object_story_spec as Record<string, unknown>;
+    const waVideoData = waSpec.video_data as Record<string, unknown>;
+    expect(waVideoData.video_id).toBe('987654321000111');
+    expect(waVideoData.image_url).toBe('https://cdn.example.com/thumb.jpg');
+    expect(waVideoData.call_to_action).toEqual({
+      type: 'WHATSAPP_MESSAGE',
+      value: { app_destination: 'WHATSAPP' },
+    });
+    expect(String(waVideoData.page_welcome_message)).toContain('autofill_message');
+
+    const formVideo = buildMetaAdCreativePayload({
+      name: 'R3_FORM_CRM_Video_Reels',
+      pageId: '1158085834062627',
+      videoId: '987654321000222',
+      imageHash: 'cover_hash_123',
+      primaryText: 'Deja de perder clientes en WhatsApp y Excel.',
+      headline: 'Tu CRM a Medida · Contraentrega',
+      callToActionType: 'GET_QUOTE',
+      leadGenFormId: 'form_999',
+    });
+
+    const formSpec = formVideo.object_story_spec as Record<string, unknown>;
+    const formVideoData = formSpec.video_data as Record<string, unknown>;
+    expect(formVideoData.video_id).toBe('987654321000222');
+    expect(formVideoData.image_hash).toBe('cover_hash_123');
+    expect(formVideoData.call_to_action).toEqual({
+      type: 'GET_QUOTE',
+      value: { lead_gen_form_id: 'form_999' },
+    });
+  });
 });
 
 describe('Optimization Suggestions Engine (Real Meta + CRM Rules)', () => {

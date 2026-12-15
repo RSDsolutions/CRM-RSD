@@ -652,9 +652,9 @@ export function AgendaView({ initialRole, userEmail, initialLeadId }: AgendaView
         </div>
       ) : calendarViewMode === 'grid' ? (
         /* VISTA 1: CUADRÍCULA PROFESIONAL POR MEDIAS HORAS (30 min) */
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-x-auto flex flex-col">
           {/* Header con las columnas de los días */}
-          <div className="flex border-b border-slate-800 bg-slate-950/90 sticky top-0 z-40 backdrop-blur-md">
+          <div className="flex min-w-[720px] lg:min-w-0 border-b border-slate-800 bg-slate-950/90 sticky top-0 z-40 backdrop-blur-md">
             {/* Celda de esquina superior izquierda (Hora) */}
             <div className="w-16 sm:w-20 shrink-0 p-3 border-r border-slate-800 text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-center">
               Hora
@@ -727,7 +727,7 @@ export function AgendaView({ initialRole, userEmail, initialLeadId }: AgendaView
           </div>
 
           {/* Contenedor vertical scrolleable de las 24 medias horas (08:00 a 20:00) */}
-          <div className="flex overflow-y-auto max-h-[660px] relative">
+          <div className="flex min-w-[720px] lg:min-w-0 overflow-y-auto max-h-[660px] relative">
             {/* Columna vertical de horas (Y-Axis) */}
             <div className="w-16 sm:w-20 shrink-0 border-r border-slate-800 bg-slate-950/60 select-none">
               {timeSlots.map((slot) => (
@@ -1263,8 +1263,8 @@ export function AgendaView({ initialRole, userEmail, initialLeadId }: AgendaView
 
       {/* MODAL: DEFINIR EXCEPCIÓN / BLOQUEO (Admin) */}
       {showBlockModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-4 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-violet-500/10 text-violet-400 border border-violet-500/20">
@@ -1425,7 +1425,7 @@ export function AgendaView({ initialRole, userEmail, initialLeadId }: AgendaView
 
               {/* SELECCIÓN DE FECHAS SEGÚN EL MODO */}
               {blockType === 'range' ? (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-slate-300 font-medium mb-1">Fecha Desde (Inicio)</label>
                     <input
@@ -1463,7 +1463,7 @@ export function AgendaView({ initialRole, userEmail, initialLeadId }: AgendaView
 
               {/* SELECCIÓN DE HORAS (Solo si es 'hours' o 'custom_avail') */}
               {(blockType === 'hours' || blockType === 'custom_avail') && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-slate-300 font-medium mb-1">Hora Inicio</label>
                     <input
@@ -1569,8 +1569,8 @@ export function AgendaView({ initialRole, userEmail, initialLeadId }: AgendaView
 
       {/* MODAL: HORARIO SEMANAL RECURRENTE (Admin) */}
       {showWeeklyModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto w-full max-w-md p-4 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-emerald-400" />
@@ -1586,7 +1586,7 @@ export function AgendaView({ initialRole, userEmail, initialLeadId }: AgendaView
             <form onSubmit={handleSaveWeeklySchedule} className="space-y-4 text-xs">
               <div className="space-y-2">
                 <h3 className="font-semibold text-slate-300">Bloque Mañana</h3>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-slate-400 mb-1">Hora Inicio</label>
                     <input
@@ -1610,7 +1610,7 @@ export function AgendaView({ initialRole, userEmail, initialLeadId }: AgendaView
 
               <div className="space-y-2">
                 <h3 className="font-semibold text-slate-300">Bloque Tarde</h3>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-slate-400 mb-1">Hora Inicio</label>
                     <input
@@ -1950,7 +1950,7 @@ export function AgendaView({ initialRole, userEmail, initialLeadId }: AgendaView
                         </select>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-[11px] text-slate-400 font-semibold mb-1">Modalidad</label>
                           <select
@@ -2018,8 +2018,8 @@ export function AgendaView({ initialRole, userEmail, initialLeadId }: AgendaView
 
       {/* MODAL: DETALLE Y RESULTADO DE REUNIÓN */}
       {showOutcomeModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto w-full max-w-md p-4 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h2 className="text-sm font-bold text-white">{showOutcomeModal.title}</h2>

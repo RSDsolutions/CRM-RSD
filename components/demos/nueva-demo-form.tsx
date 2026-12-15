@@ -806,7 +806,7 @@ export function NuevaDemoForm({
 
         {/* Modal de Vista Previa Rápida */}
         {previewFile && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[80vh] flex flex-col overflow-hidden shadow-2xl">
               <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
                 <span className="font-bold text-white text-xs flex items-center gap-2">

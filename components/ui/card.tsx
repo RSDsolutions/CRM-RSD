@@ -22,7 +22,7 @@ export function CardHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`px-5 py-4 border-b border-slate-800/80 flex items-center justify-between ${className}`}
+      className={`px-4 sm:px-5 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 ${className}`}
       {...props}
     >
       {children}
@@ -79,7 +79,7 @@ export function CardFooter({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`px-5 py-3 border-t border-slate-800/80 bg-slate-950/40 flex items-center justify-between ${className}`}
+      className={`px-4 sm:px-5 py-3 border-t border-slate-800/80 bg-slate-950/40 flex flex-wrap items-center justify-between gap-2 ${className}`}
       {...props}
     >
       {children}

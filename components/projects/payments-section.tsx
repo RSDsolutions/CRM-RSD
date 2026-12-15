@@ -80,7 +80,7 @@ export function PaymentsSection({ projectId, clientId, proposalId, payments, isA
             </select>
             <input type="date" name="payment_date" required className="bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs text-white" />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input name="payment_method" placeholder="Método (Ej. Transferencia)" className="bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs text-white" />
             <input name="reference" placeholder="Ref/Transacción" className="bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs text-white" />
           </div>

@@ -704,6 +704,96 @@ export async function uploadMetaAdImageToApi(params: {
 }
 
 /**
+ * 5B. SUBIR VIDEO CREATIVO A META POR URL (/act_{id}/advideos con file_url)
+ * Evita límites de payload de Vercel al permitir que Meta descargue el video directo desde Supabase Storage.
+ */
+export async function uploadMetaAdVideoByUrlToApi(params: {
+  actorUserId: string;
+  fileUrl: string;
+  title: string;
+  adAccountDbId?: string;
+}) {
+  const { active, guardrails } = await getWriteContext();
+  if (!guardrails.allowMetaWrites) {
+    return {
+      success: false,
+      error: 'Las operaciones de escritura en Meta Ads están desactivadas en /advertising/configuracion.',
+    };
+  }
+
+  const cleanUrl = params.fileUrl.trim();
+  if (!cleanUrl.startsWith('https://')) {
+    return { success: false, error: 'La URL pública del video debe usar HTTPS.' };
+  }
+
+  const account = await resolveSelectedAdAccount(params.adAccountDbId);
+
+  try {
+    const res = await metaGraphRequest<{ id?: string }>(`/${account.meta_ad_account_id}/advideos`, {
+      method: 'POST',
+      accessToken: active.accessToken,
+      body: {
+        file_url: cleanUrl,
+        title: params.title.trim().slice(0, 120),
+      },
+      timeoutMs: 45_000,
+    });
+
+    const videoId = res.data?.id;
+    if (!videoId) {
+      throw new Error('Meta no devolvió un video_id confirmado al registrar el video.');
+    }
+
+    let thumbnailUrl: string | null = null;
+    try {
+      const thumbRes = await metaGraphRequest<{
+        picture?: string;
+        thumbnails?: { data?: Array<{ uri?: string; is_preferred?: boolean }> };
+      }>(`/${videoId}`, {
+        method: 'GET',
+        accessToken: active.accessToken,
+        params: { fields: 'picture,thumbnails' },
+        timeoutMs: 12_000,
+      });
+      const preferred = thumbRes.data?.thumbnails?.data?.find((t) => t.is_preferred)?.uri;
+      thumbnailUrl = preferred || thumbRes.data?.thumbnails?.data?.[0]?.uri || thumbRes.data?.picture || null;
+    } catch {
+      // Meta puede tardar unos segundos en transcodificar miniaturas; no bloquear el alta
+    }
+
+    await recordWriteAudit({
+      actorUserId: params.actorUserId,
+      adAccountId: account.id,
+      actionType: 'upload_ad_video',
+      entityType: 'ad_video',
+      targetMetaId: videoId,
+      entityName: params.title.trim(),
+      afterState: { file_url: cleanUrl },
+      metaResponse: { id: videoId, thumbnail_url: thumbnailUrl },
+      status: 'succeeded',
+    });
+
+    return {
+      success: true,
+      videoId,
+      thumbnailUrl,
+    };
+  } catch (err) {
+    const msg = formatMetaWriteError(err);
+    await recordWriteAudit({
+      actorUserId: params.actorUserId,
+      adAccountId: account.id,
+      actionType: 'upload_ad_video',
+      entityType: 'ad_video',
+      entityName: params.title.trim(),
+      status: 'failed',
+      errorMessage: msg,
+    });
+    return { success: false, error: msg };
+  }
+}
+
+/**
  * 6. CREAR CREATIVO + ANUNCIO COMPLETO EN META (siempre PAUSED)
  */
 export async function createMetaAdWithCreativeInApi(params: {
@@ -711,6 +801,8 @@ export async function createMetaAdWithCreativeInApi(params: {
   metaAdSetId: string;
   adName: string;
   imageHash?: string | null;
+  videoId?: string | null;
+  videoThumbnailUrl?: string | null;
   carouselCards?: CreativeCarouselCardInput[];
   primaryText: string;
   headline: string;
@@ -772,6 +864,8 @@ export async function createMetaAdWithCreativeInApi(params: {
     pageId,
     instagramActorId: params.instagramActorId,
     imageHash: params.imageHash,
+    videoId: params.videoId,
+    videoThumbnailUrl: params.videoThumbnailUrl,
     carouselCards: params.carouselCards,
     primaryText: params.primaryText,
     headline: params.headline,
@@ -840,7 +934,12 @@ export async function createMetaAdWithCreativeInApi(params: {
           headline: params.headline.trim(),
           primary_text: params.primaryText.trim(),
           image_hash: params.imageHash || params.carouselCards?.[0]?.imageHash || null,
-          format: params.carouselCards && params.carouselCards.length >= 2 ? 'carousel' : 'single_image',
+          video_id: params.videoId || null,
+          format: params.videoId
+            ? 'video'
+            : params.carouselCards && params.carouselCards.length >= 2
+              ? 'carousel'
+              : 'single_image',
           carousel_cards_count: params.carouselCards?.length || 0,
           cta: params.callToActionType,
           whatsapp_welcome_message: params.whatsappWelcomeMessage || null,
