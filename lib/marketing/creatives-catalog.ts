@@ -30,12 +30,17 @@ export interface AdCreativeGroupBlueprint {
 }
 
 /**
- * Estrategia R3 v2.1 — Mix Multiformato Inteligente para tope máximo de $6.00 USD/día ($180/mes)
- * Prueba los 3 formatos (Video Reels 9:16 + Carrusel 1:1 + Estático 4:5) con solo 8 piezas base
- * (5 anuncios activos: 3 en WhatsApp $4/día + 2 en Lead Form $2/día), permitiendo además subir
- * cualquier formato adicional (estático, carrusel o video) sin límite en el Estudio de Creativos.
+ * Estrategia R3 v2.2 — Catálogo Completo Multiformato (Tope máximo $6.00 USD/día = $180/mes)
+ * Conserva TODOS los formatos sin descartar ninguno:
+ *   - 2 Videos Reels 9:16 (Citas WA + CRM Lead Form)
+ *   - 3 Carruseles 1:1 de 4 láminas (Citas WA + CRM/Campo WA + Panaderías WA)
+ *   - 3 Estáticos 4:5 (Panaderías WA + Citas Lead Form + CRM/Campo Lead Form)
+ * Total: 8 anuncios / 17 piezas + carga libre ilimitada.
+ * Con tope $6.00/día ($4 WA + $2 Lead Form), Meta CBO prueba los formatos y a los 5–7 días
+ * desactivamos directamente los que no conviertan para concentrar todo el presupuesto en ganadores.
  */
 export const R3_CREATIVE_BLUEPRINTS: AdCreativeGroupBlueprint[] = [
+  // ─── CAMPAÑA 1: WHATSAPP ($4/DÍA · TODO ECUADOR) ───
   {
     adGroupCode: 'R3_WA_CITAS_Video_Reels',
     campaignName: 'RSD_R3_WA_Citas_CRM_EC',
@@ -60,14 +65,92 @@ export const R3_CREATIVE_BLUEPRINTS: AdCreativeGroupBlueprint[] = [
         slideOrder: 1,
         adFormat: 'video',
         recommendedMedia: 'video',
-        label: 'Video Reels 9:16 · Demo Citas $175 (o Estático)',
+        label: 'Video Reels 9:16 · Demo Citas $175',
         dimensions: '1080×1920 px · MP4/MOV (25–30s)',
         exactTextOnImage:
           '0–3s: "¿Te cancelan citas en WhatsApp?" · 3–13s: Grabación real del sistema de citas · 13–22s: "Demo en 48h · Entrega en 72h · $175 CONTRAENTREGA" · 22–28s: "Escríbenos por WhatsApp · Todo Ecuador"',
         visualGuide:
-          'Video vertical 9:16 con subtítulos grandes y claros (70% ve sin audio), grabación de pantalla real + logo oficial RSD al cierre. También acepta imagen si prefieres probar estático.',
+          'Video vertical 9:16 con subtítulos grandes y claros (70% ve sin audio), grabación de pantalla real + logo oficial RSD al cierre.',
         metaSlideHeadline: 'Sistema de Citas a Medida · $175',
         metaSlideDescription: 'Demo en 48h · Pago 100% Contraentrega',
+      },
+    ],
+  },
+  {
+    adGroupCode: 'R3_WA_CITAS_Carrusel',
+    campaignName: 'RSD_R3_WA_Citas_CRM_EC',
+    campaignChannel: 'whatsapp',
+    recommendedFormat: 'carousel',
+    budgetLabel: 'Campaña 1 · WhatsApp ($4/día · Todo Ecuador)',
+    title: 'Anuncio 2 (CARRUSEL 4 LÁMINAS) — Sistema de Citas a Medida ($175 Contraentrega)',
+    segment: 'Tatuajes, Estéticas, Clínicas, Odontología y Barberías en Todo Ecuador (25–58)',
+    formatLabel: 'Carrusel · 4 láminas (1080×1080 px)',
+    primaryText:
+      'Cada cita olvidada o mal anotada es dinero que pierdes en tu estudio, clínica o estética.\n\nEn RSD Solutions creamos tu Sistema de Citas a Medida adaptado a tus horarios y servicios:\n📅 Reservas ordenadas, historial de clientes y cero horarios cruzados.\n⚡ Demo funcional de tu negocio en 48 horas (sin anticipo).\n🚀 Entrega lista en 72 horas tras aprobar la demo.\n💵 Sistema de citas básico por $175 A CONTRAENTREGA — incluye 2 meses de soporte y mantenimiento (renovación anual solo $45 por hosting y dominio).\n\nAtendemos a todo Ecuador 100% remoto. Escríbenos hoy y mira cómo quedaría para tu negocio.',
+    headline: 'Sistema de Citas a Medida · $175',
+    description: 'Demo en 48h · Pago 100% Contraentrega',
+    aiPrompt:
+      'Modern minimalist B2B SaaS carousel slide, 1080x1080, dark slate background (#020617), indigo (#6366F1) and emerald (#10B981) accents, crisp UI mockup of an appointment booking mobile app for tattoo studios, beauty clinics and barbershops, bold Spanish typography, generous margins, leave top-left corner clean for official RSD Solutions logo.',
+    slots: [
+      {
+        slotCode: 'CRE-002-S1',
+        adGroupCode: 'R3_WA_CITAS_Carrusel',
+        slideOrder: 1,
+        adFormat: 'carousel_slide',
+        recommendedMedia: 'image',
+        label: 'Lámina 1 · Dolor (Citas perdidas)',
+        dimensions: '1080×1080 px (1:1)',
+        exactTextOnImage:
+          'Titular: "¿Citas perdidas en WhatsApp y clientes que no llegan?" · Badge rojo: "Cada hueco en tu agenda es dinero perdido"',
+        visualGuide:
+          'Fondo #020617; burbuja WhatsApp "Perdón, olvidé mi cita" + cuaderno tachado + flecha deslizar →. Logo oficial RSD arriba.',
+        metaSlideHeadline: '¿Pierdes clientes por citas mal anotadas?',
+        metaSlideDescription: 'Agenda profesional a tu medida',
+      },
+      {
+        slotCode: 'CRE-002-S2',
+        adGroupCode: 'R3_WA_CITAS_Carrusel',
+        slideOrder: 2,
+        adFormat: 'carousel_slide',
+        recommendedMedia: 'image',
+        label: 'Lámina 2 · Tu Sistema Propio',
+        dimensions: '1080×1080 px (1:1)',
+        exactTextOnImage:
+          'Titular: "Tu propio Sistema de Citas hecho a tu medida" · Bullets: "• Agenda por especialista/artista · • Ficha e historial · • Celular y PC"',
+        visualGuide:
+          'Mockup celular + laptop mostrando calendario dark-mode con citas confirmadas en verde esmeralda. Badges: Tatuajes · Estéticas · Clínicas · Barberías.',
+        metaSlideHeadline: 'Tu sistema propio · Sin mensualidades caras',
+        metaSlideDescription: 'Hecho para tu negocio en Ecuador',
+      },
+      {
+        slotCode: 'CRE-002-S3',
+        adGroupCode: 'R3_WA_CITAS_Carrusel',
+        slideOrder: 3,
+        adFormat: 'carousel_slide',
+        recommendedMedia: 'image',
+        label: 'Lámina 3 · Cero Riesgo ($175)',
+        dimensions: '1080×1080 px (1:1)',
+        exactTextOnImage:
+          'Titular: "Cero riesgo: pagas cuando esté listo" · 3 pasos: "1. Demo en 48h ($0) → 2. Entrega en 72h → 3. Pagas $175 CONTRAENTREGA" · Pie: "2 meses soporte · Renovación $45/año"',
+        visualGuide:
+          'Tarjetas oscuras con iconos (reloj, cohete, escudo esmeralda) destacando "$175 CONTRAENTREGA" como foco principal.',
+        metaSlideHeadline: 'Demo en 48h · Entrega en 72h · $175',
+        metaSlideDescription: 'Pago 100% contraentrega + 2 meses soporte',
+      },
+      {
+        slotCode: 'CRE-002-S4',
+        adGroupCode: 'R3_WA_CITAS_Carrusel',
+        slideOrder: 4,
+        adFormat: 'carousel_slide',
+        recommendedMedia: 'image',
+        label: 'Lámina 4 · CTA WhatsApp',
+        dimensions: '1080×1080 px (1:1)',
+        exactTextOnImage:
+          'Titular: "Pide tu diagnóstico gratis hoy" · Subtítulo: "Todo Ecuador 100% remoto · Solo aceptas la demo y construimos tu app" · Botón: "Escríbenos por WhatsApp →"',
+        visualGuide:
+          'Degradado indigo/slate limpio, mockup del sistema + sello "$0 de anticipo" + logo oficial RSD grande y claro.',
+        metaSlideHeadline: 'Pide tu demo gratis por WhatsApp',
+        metaSlideDescription: 'Todo Ecuador · 100% remoto',
       },
     ],
   },
@@ -77,7 +160,7 @@ export const R3_CREATIVE_BLUEPRINTS: AdCreativeGroupBlueprint[] = [
     campaignChannel: 'whatsapp',
     recommendedFormat: 'carousel',
     budgetLabel: 'Campaña 1 · WhatsApp ($4/día · Todo Ecuador)',
-    title: 'Anuncio 2 (CARRUSEL 4 LÁMINAS) — CRM Servicios de Campo y Salir de Excel',
+    title: 'Anuncio 3 (CARRUSEL 4 LÁMINAS) — CRM Servicios de Campo y Salir de Excel',
     segment: 'Servicios técnicos, talleres, comercializadoras y pymes en Todo Ecuador (25–58)',
     formatLabel: 'Carrusel · 4 láminas (1080×1080 px)',
     primaryText:
@@ -150,14 +233,92 @@ export const R3_CREATIVE_BLUEPRINTS: AdCreativeGroupBlueprint[] = [
     ],
   },
   {
+    adGroupCode: 'R3_WA_PAN_Merma_Carrusel',
+    campaignName: 'RSD_R3_WA_Citas_CRM_EC',
+    campaignChannel: 'whatsapp',
+    recommendedFormat: 'carousel',
+    budgetLabel: 'Campaña 1 · WhatsApp ($4/día · Todo Ecuador)',
+    title: 'Anuncio 4 (CARRUSEL 4 LÁMINAS) — Panaderías: Pedidos, Producción y Merma',
+    segment: 'Dueños y administradores de panaderías y reposterías en Todo Ecuador (25–58)',
+    formatLabel: 'Carrusel · 4 láminas (1080×1080 px)',
+    primaryText:
+      'El pan que sobra al cierre se pierde y casi nunca se anota. Y los pedidos especiales perdidos en chats o papeles te cuestan clientes cada semana.\n\nEn RSD Solutions (Ecuador) desarrollamos el sistema a la medida de tu panadería:\n🥖 Registro simple de ventas por turno, producción diaria, merma y pedidos fijos.\n⚡ Demo funcional de tu panadería en 48 horas ($0 anticipo).\n🚀 Entrega lista en 72 horas si apruebas la demo.\n💵 Pagas 100% A CONTRAENTREGA (desde $175, con 2 meses de soporte incluidos).\n\nAtendemos a panaderías en todo Ecuador 100% remoto. Escríbenos hoy.',
+    headline: 'Controla pedidos y merma · Contraentrega',
+    description: 'Demo en 48h · Entrega en 72h · Desde $175',
+    aiPrompt:
+      'Warm dark editorial bakery photography blended with modern dark-mode tablet UI showing bread production, fixed orders and daily waste tracking, 1080x1080 square carousel slide, high contrast Spanish typography, emerald highlights, clean corner for official RSD Solutions logo.',
+    slots: [
+      {
+        slotCode: 'CRE-003-S1',
+        adGroupCode: 'R3_WA_PAN_Merma_Carrusel',
+        slideOrder: 1,
+        adFormat: 'carousel_slide',
+        recommendedMedia: 'image',
+        label: 'Lámina 1 · Dolor (Merma diaria)',
+        dimensions: '1080×1080 px (1:1)',
+        exactTextOnImage:
+          'Titular: "El pan que sobra o falta cada día cuesta más que tener tu propio sistema" · Subtítulo: "Deja de adivinar cuánto producir cada turno."',
+        visualGuide:
+          'Fotografía editorial cálida/oscura de panadería profesional con overlay oscuro elegante y texto blanco súper legible. Logo RSD arriba.',
+        metaSlideHeadline: 'Reduce merma y ordena tus pedidos',
+        metaSlideDescription: 'Sistema a la medida de tu panadería',
+      },
+      {
+        slotCode: 'CRE-003-S2',
+        adGroupCode: 'R3_WA_PAN_Merma_Carrusel',
+        slideOrder: 2,
+        adFormat: 'carousel_slide',
+        recommendedMedia: 'image',
+        label: 'Lámina 2 · Turno en 1 Pantalla',
+        dimensions: '1080×1080 px (1:1)',
+        exactTextOnImage:
+          'Titular: "Todo tu turno en una sola pantalla" · 3 bullets: "• Producción diaria · • Pedidos de clientes fijos · • Control de sobrantes y caja"',
+        visualGuide:
+          'Tablet/celular moderno en mostrador mostrando panel limpio de panadería con indicadores de producción y entregas.',
+        metaSlideHeadline: 'Simple de usar para todo tu personal',
+        metaSlideDescription: 'Control desde celular o tablet',
+      },
+      {
+        slotCode: 'CRE-003-S3',
+        adGroupCode: 'R3_WA_PAN_Merma_Carrusel',
+        slideOrder: 3,
+        adFormat: 'carousel_slide',
+        recommendedMedia: 'image',
+        label: 'Lámina 3 · Demo 48h + Contraentrega',
+        dimensions: '1080×1080 px (1:1)',
+        exactTextOnImage:
+          'Titular: "Ves tu demo en 48h y pagas recién al recibirla" · Destacado verde: "Entrega en 72h · Pago 100% Contraentrega · Desde $175"',
+        visualGuide:
+          'Diseño oscuro limpio con iconos de 3 pasos + sello esmeralda "2 meses de soporte incluidos".',
+        metaSlideHeadline: 'Demo en 48h · Pago 100% Contraentrega',
+        metaSlideDescription: 'Sin anticipos · Desde $175',
+      },
+      {
+        slotCode: 'CRE-003-S4',
+        adGroupCode: 'R3_WA_PAN_Merma_Carrusel',
+        slideOrder: 4,
+        adFormat: 'carousel_slide',
+        recommendedMedia: 'image',
+        label: 'Lámina 4 · CTA WhatsApp',
+        dimensions: '1080×1080 px (1:1)',
+        exactTextOnImage:
+          'Titular: "Diagnóstico gratis para tu panadería" · Subtítulo: "Atendemos a todo Ecuador · Sin anticipos" · Botón: "Escribir por WhatsApp →"',
+        visualGuide:
+          'Fondo dark slate limpio + mockup del sistema + logo oficial RSD Solutions intacto.',
+        metaSlideHeadline: 'Escríbenos y pide tu demo gratis',
+        metaSlideDescription: 'Todo Ecuador · 100% remoto',
+      },
+    ],
+  },
+  {
     adGroupCode: 'R3_WA_PAN_Merma_Static',
     campaignName: 'RSD_R3_WA_Citas_CRM_EC',
     campaignChannel: 'whatsapp',
     recommendedFormat: 'static',
     budgetLabel: 'Campaña 1 · WhatsApp ($4/día · Todo Ecuador)',
-    title: 'Anuncio 3 (ESTÁTICO 4:5) — Panaderías: Control de Pedidos y Merma',
+    title: 'Anuncio 5 (ESTÁTICO 4:5) — Panaderías: Oferta Directa 1 Imagen',
     segment: 'Dueños y administradores de panaderías y reposterías en Todo Ecuador (25–58)',
-    formatLabel: 'Imagen Estática Vertical 4:5 (1080×1350 px) o Video',
+    formatLabel: 'Imagen Estática Vertical 4:5 (1080×1350 px)',
     primaryText:
       'El pan que sobra al cierre se pierde y casi nunca se anota. Y los pedidos especiales perdidos en chats o papeles te cuestan clientes cada semana.\n\nEn RSD Solutions (Ecuador) desarrollamos el sistema a la medida de tu panadería:\n🥖 Registro simple de ventas por turno, producción diaria, merma y pedidos fijos.\n⚡ Demo funcional de tu panadería en 48 horas ($0 anticipo).\n🚀 Entrega lista en 72 horas si apruebas la demo.\n💵 Pagas 100% A CONTRAENTREGA (desde $175, con 2 meses de soporte incluidos).\n\nAtendemos a panaderías en todo Ecuador 100% remoto. Escríbenos hoy.',
     headline: 'Controla pedidos y merma · Contraentrega',
@@ -171,24 +332,26 @@ export const R3_CREATIVE_BLUEPRINTS: AdCreativeGroupBlueprint[] = [
         slideOrder: 1,
         adFormat: 'single_image',
         recommendedMedia: 'image',
-        label: 'Estático 4:5 · Panaderías (o Video corto)',
-        dimensions: '1080×1350 px (4:5) / MP4',
+        label: 'Estático 4:5 · Panaderías (vs Carrusel)',
+        dimensions: '1080×1350 px (4:5)',
         exactTextOnImage:
           'Badge: "PANADERÍAS EN TODO ECUADOR" · Titular: "El pan que sobra cada día cuesta más que tener tu propio sistema" · Destacado verde: "Producción · Pedidos fijos · Merma · Demo 48h · Pago CONTRAENTREGA desde $175"',
         visualGuide:
-          'Foto editorial cálida/oscura de panadería + mockup tablet en mostrador. 1 sola imagen de alto impacto para probar Estático vs Video vs Carrusel dentro del mismo presupuesto de $4/día.',
+          'Foto editorial cálida/oscura de panadería + mockup tablet en mostrador. Permite comparar Estático vs Carrusel y desactivar el de mayor costo.',
         metaSlideHeadline: 'Controla pedidos y merma · Contraentrega',
         metaSlideDescription: 'Demo en 48h · Entrega en 72h · RSD',
       },
     ],
   },
+
+  // ─── CAMPAÑA 2: FORMULARIO INSTANTÁNEO + CAPI CRM ($2/DÍA · TODO ECUADOR) ───
   {
     adGroupCode: 'R3_FORM_CRM_Video_Reels',
     campaignName: 'RSD_R3_FORM_Citas_CRM_EC',
     campaignChannel: 'lead_form',
     recommendedFormat: 'video',
     budgetLabel: 'Campaña 2 · Formulario Instantáneo ($2/día · CAPI CRM)',
-    title: 'Anuncio 4 (VIDEO REELS) — Lead Form: CRM a Medida Demo 48h',
+    title: 'Anuncio 6 (VIDEO REELS) — Lead Form: CRM a Medida Demo 48h',
     segment: 'Servicios técnicos, talleres y pymes en Todo Ecuador (25–58)',
     formatLabel: 'Video Reels 9:16 (1080×1920 · 25–30s · MP4/MOV)',
     primaryText:
@@ -206,12 +369,12 @@ export const R3_CREATIVE_BLUEPRINTS: AdCreativeGroupBlueprint[] = [
         slideOrder: 1,
         adFormat: 'video',
         recommendedMedia: 'video',
-        label: 'Video Reels 9:16 · Demo CRM Real (o Estático)',
+        label: 'Video Reels 9:16 · Demo CRM Real',
         dimensions: '1080×1920 px · MP4/MOV (25–30s)',
         exactTextOnImage:
           '0–3s: "¿Clientes perdidos en WhatsApp y Excel?" · 3–14s: Pantalla real del CRM RSD · 14–23s: "Demo en 48h · Entrega en 72h · Contraentrega desde $175" · 23–28s: "Toca Cotizar (30 segundos)"',
         visualGuide:
-          'Grabación real de tu CRM en pantalla (puede ser grabada desde tu PC/celular en vertical) con subtítulos grandes de alto contraste + logo oficial RSD.',
+          'Grabación real de tu CRM en pantalla (vertical) con subtítulos grandes de alto contraste + logo oficial RSD.',
         metaSlideHeadline: 'Tu CRM a Medida · Pago Contraentrega',
         metaSlideDescription: 'Demo en 48h · Entrega 72h · Todo Ecuador',
       },
@@ -223,7 +386,7 @@ export const R3_CREATIVE_BLUEPRINTS: AdCreativeGroupBlueprint[] = [
     campaignChannel: 'lead_form',
     recommendedFormat: 'static',
     budgetLabel: 'Campaña 2 · Formulario Instantáneo ($2/día · CAPI CRM)',
-    title: 'Anuncio 5 (ESTÁTICO 4:5) — Lead Form: Sistema de Citas ($175)',
+    title: 'Anuncio 7 (ESTÁTICO 4:5) — Lead Form: Sistema de Citas ($175)',
     segment: 'Tatuajes, Estéticas, Clínicas, Odontología y Barberías en Todo Ecuador (25–58)',
     formatLabel: 'Imagen Estática Vertical 4:5 (1080×1350 px)',
     primaryText:
@@ -244,9 +407,42 @@ export const R3_CREATIVE_BLUEPRINTS: AdCreativeGroupBlueprint[] = [
         exactTextOnImage:
           'Badge: "TODO ECUADOR · TATUAJES · ESTÉTICAS · CLÍNICAS · BARBERÍAS" · Titular: "Tu propio Sistema de Citas a Medida por $175" · Subtítulo verde: "Demo en 48h · Entrega en 72h · Pago 100% CONTRAENTREGA" · Pie: "$0 anticipo · 2 meses soporte · Logo RSD"',
         visualGuide:
-          'Vertical 4:5 con mockup móvil de calendario de citas al centro y máximo contraste en precio y garantía contraentrega. Prueba Estático vs Video dentro de Campaña 2 ($2/día).',
+          'Vertical 4:5 con mockup móvil de calendario de citas al centro y máximo contraste en precio y garantía contraentrega.',
         metaSlideHeadline: 'Sistema de Citas $175 · Contraentrega',
         metaSlideDescription: 'Demo gratis en 48h · Todo Ecuador',
+      },
+    ],
+  },
+  {
+    adGroupCode: 'R3_FORM_CRM_CampoExcel_Static',
+    campaignName: 'RSD_R3_FORM_Citas_CRM_EC',
+    campaignChannel: 'lead_form',
+    recommendedFormat: 'static',
+    budgetLabel: 'Campaña 2 · Formulario Instantáneo ($2/día · CAPI CRM)',
+    title: 'Anuncio 8 (ESTÁTICO 4:5) — Lead Form: CRM Servicios de Campo y Excel',
+    segment: 'Servicios técnicos, talleres, comercializadoras y pymes en Todo Ecuador (25–58)',
+    formatLabel: 'Imagen Estática Vertical 4:5 (1080×1350 px)',
+    primaryText:
+      'Si tus clientes, cotizaciones o trabajos en campo se pierden entre chats de WhatsApp y hojas de Excel, diseña tu CRM propio hecho exactamente para tu negocio.\n\n✅ Control de clientes, órdenes, técnicos y cobros en un solo lugar.\n⚡ Demo funcional en 48 horas ($0 anticipo).\n🚀 Entrega lista en 72 horas tras aprobar la demo.\n💵 Pagas 100% A CONTRAENTREGA desde $175 (con 2 meses de soporte incluidos).\n\nToca "Cotizar" y pide tu diagnóstico gratis en 30 segundos.',
+    headline: 'Tu CRM a Medida · Pago Contraentrega',
+    description: 'Demo en 48h · Entrega 72h · Todo Ecuador',
+    aiPrompt:
+      'Vertical 4:5 (1080x1350) high-converting B2B SaaS graphic, dark slate background (#020617), clean split comparison showing chaotic WhatsApp/Excel crossed out in subtle red vs sleek Kanban CRM dashboard in indigo and emerald, bold Spanish headline, badge "Demo 48h · Entrega 72h · Pago Contraentrega desde $175", bottom strip for official RSD Solutions logo.',
+    slots: [
+      {
+        slotCode: 'CRE-001-STATIC',
+        adGroupCode: 'R3_FORM_CRM_CampoExcel_Static',
+        slideOrder: 1,
+        adFormat: 'single_image',
+        recommendedMedia: 'image',
+        label: 'Estático 4:5 · CRM vs WhatsApp/Excel',
+        dimensions: '1080×1350 px (4:5)',
+        exactTextOnImage:
+          'Badge: "TODO ECUADOR · SERVICIOS DE CAMPO · TALLERES · PYMES" · Titular: "Deja de perder clientes y órdenes en WhatsApp y Excel" · Subtítulo verde: "CRM a medida · Demo en 48h · Entrega en 72h · Pago CONTRAENTREGA" · Pie: "Desde $175 · 2 meses soporte · Logo RSD"',
+        visualGuide:
+          'Split vertical limpio: caja roja sutil (chats perdidos + Excel manual) vs mockup nítido del CRM RSD. Compite directo contra el Video CRM en Campaña 2 para dejar el mejor.',
+        metaSlideHeadline: 'Tu CRM a Medida · Pago Contraentrega',
+        metaSlideDescription: 'Demo en 48h · Entrega 72h · Todo Ecuador',
       },
     ],
   },

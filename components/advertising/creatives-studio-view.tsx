@@ -54,7 +54,7 @@ const STUDIO_HELP: Record<string, HelpOptionSpec> = {
     howToUse:
       'La subida va directo a Supabase Storage (evitando límites de tamaño de servidor) y luego se sincroniza automáticamente con Meta (/adimages para imágenes y /advideos para videos).',
     recommended:
-      'Para tu tope de $6.00/día, el mix óptimo v2.1 arranca con 8 piezas (2 Videos Reels 9:16 + 1 Carrusel de 4 láminas + 2 Estáticos 4:5), pero puedes subir cualquier formato extra sin límite para rotar ganadores.',
+      'Catálogo completo R3 v2.2 con 8 anuncios (17 piezas): 2 Videos Reels 9:16 + 3 Carruseles de 4 láminas (Citas, CRM/Campo y Panaderías) + 3 Estáticos 4:5 (Panaderías, Citas y CRM), más carga libre ilimitada.',
   },
   auto_sync_meta: {
     id: 'studio_sync',
@@ -67,12 +67,12 @@ const STUDIO_HELP: Record<string, HelpOptionSpec> = {
   },
   budget_6_rule: {
     id: 'studio_budget6',
-    category: 'Estrategia $6/día',
-    title: 'Por qué probamos los 3 formatos con 5 anuncios activos en $6/día',
+    category: 'Estrategia $6/día + Poda',
+    title: 'Cómo probar los 8 anuncios con tope $6.00/día y desactivar los que no rindan',
     whatIs:
-      'Aunque puedes subir tantos creativos como quieras en esta biblioteca, en Meta Ads con $6/día conviene mantener activos máximo 5 anuncios simultáneos ($4/día WhatsApp con 3 anuncios + $2/día Lead Form con 2 anuncios = ~$1.20/anuncio/día).',
+      'Con $6.00/día ($4 WhatsApp + $2 Lead Form) y presupuesto CBO, Meta reparte el gasto entre tus Videos, Carruseles y Estáticos según interacción real.',
     howToUse:
-      'Así pruebas Video Reels + Carrusel + Estático a la vez sin fragmentar el presupuesto. Cuando un anuncio muestre fatiga o mal costo, subes o rotas otro creativo desde aquí.',
+      'A los 5–7 días revisas $/Conv WA y CPL en /advertising/anuncios y desactivas en 1 clic los anuncios sin resultados o con costo >2x, concentrando los $6/día en los ganadores.',
   },
 };
 
@@ -484,17 +484,19 @@ export function CreativesStudioView({
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-white">Mix Óptimo R3 ($6.00/día):</span>
+              <span className="font-bold text-white">Catálogo Completo R3 v2.2 ($6.00/día):</span>
               <span className="text-indigo-300 font-semibold">
                 {uploadedRequiredCount} de {TOTAL_R3_REQUIRED_SLOTS} piezas ({progressPct}%)
               </span>
               <span className="text-slate-400">
-                (2 Videos Reels + 1 Carrusel 4 láminas + 2 Estáticos 4:5)
+                ({R3_CREATIVE_BLUEPRINTS.filter((g) => g.recommendedFormat === 'video').length} Videos Reels +{' '}
+                {R3_CREATIVE_BLUEPRINTS.filter((g) => g.recommendedFormat === 'carousel').length} Carruseles 4L +{' '}
+                {R3_CREATIVE_BLUEPRINTS.filter((g) => g.recommendedFormat === 'static').length} Estáticos 4:5)
               </span>
               <HelpInfoButton spec={STUDIO_HELP.budget_6_rule} compact />
             </div>
             <span className="text-[11px] text-emerald-300 font-medium">
-              Acepta Video (50 MB) o Imagen (8 MB) en cualquier casilla
+              Acepta Video (50 MB) o Imagen (8 MB) · Desactiva los que no rindan en 5–7 días
             </span>
           </div>
 
@@ -509,9 +511,18 @@ export function CreativesStudioView({
             {(
               [
                 ['all', `Todos (${R3_CREATIVE_BLUEPRINTS.length} anuncios)`],
-                ['video', 'Videos Reels 9:16 (2)'],
-                ['carousel', 'Carruseles 1:1 (1)'],
-                ['static', 'Estáticos 4:5 (2)'],
+                [
+                  'video',
+                  `Videos Reels 9:16 (${R3_CREATIVE_BLUEPRINTS.filter((g) => g.recommendedFormat === 'video').length})`,
+                ],
+                [
+                  'carousel',
+                  `Carruseles 1:1 (${R3_CREATIVE_BLUEPRINTS.filter((g) => g.recommendedFormat === 'carousel').length})`,
+                ],
+                [
+                  'static',
+                  `Estáticos 4:5 (${R3_CREATIVE_BLUEPRINTS.filter((g) => g.recommendedFormat === 'static').length})`,
+                ],
                 ['pending', 'Con pendientes'],
                 ['uploaded', 'Con subidos'],
               ] as const
