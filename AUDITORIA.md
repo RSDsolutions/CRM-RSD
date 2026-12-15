@@ -194,6 +194,22 @@ A continuación se detalla el análisis comparativo entre los requerimientos del
 
 ## 8. Historial de Versiones y Modificaciones
 
+### Versión 3.2.0 (15/12/2026) - Gestión Activa de Meta Ads (v26.0), Subida de Creativos y Centro de Estrategias & Sugerencias
+- **Base de Datos & Migraciones (aplicada vía CLI en producción `CRM-RSD` `gzgdilrlzqitsprhqcld`):**
+  - Nueva migración `20261215000001_meta_marketing_management_and_strategies.sql`:
+    - Amplía `meta_capi_settings` con guardrails financieros configurables (`max_daily_budget_usd` = `50.00`, `max_lifetime_budget_usd` = `1500.00`, `target_cpl_usd` = `5.00`, `allow_meta_writes` = `true`).
+    - Nuevas tablas con RLS por rol verificado `admin`: `meta_marketing_strategies` (estrategias con campañas vinculadas), `meta_marketing_suggestions` (sugerencias automáticas y manuales con deduplicación parcial) y `meta_write_audit_logs` (registro inmutable de escrituras Meta).
+- **Servicios Backend (`lib/meta/` y `app/actions/meta-marketing.ts`):**
+  - `lib/meta/graph-client.ts`: soporte `metaGraphUploadMultipart` para `/act_{id}/adimages`.
+  - `lib/meta/marketing-guardrails.ts`: validadores financieros (`50 USD/día`), conversión a centavos y constructores de payloads oficiales Meta Marketing API `v26.0` (`PAUSED` obligatorio al crear, `is_adset_budget_sharing_enabled`, `targeting.targeting_automation.advantage_audience`, `object_story_spec` con `image_hash` y `lead_gen_form_id`).
+  - `lib/meta/marketing-write.ts`: creación/edición auditada de Campañas, Conjuntos, Imágenes, Creativos y Anuncios, actualizando Supabase únicamente tras confirmación real de Meta.
+  - `lib/meta/suggestions-engine.ts`: motor determinista sobre Meta Insights + embudo CRM, ejecución confirmada de sugerencias en Meta y exportador de Brief Estratégico en Markdown.
+- **Vistas UI & Navegación:**
+  - Nueva ruta `/advertising/estrategias` (`components/advertising/strategies-hub-view.tsx`) añadida al sidebar (`AppShell`), subnavegación (`AdvertisingSubnav`) y paleta `⌘K` (`CommandMenu`).
+  - Creación/edición con confirmación explícita en `/advertising/campanas` (`campaigns-view.tsx`), `/advertising/conjuntos` (`adsets-view.tsx`) y `/advertising/anuncios` (`ads-view.tsx` con subida de imágenes creativas).
+  - Controles de guardrails financieros y CPL objetivo añadidos en `/advertising/configuracion` (`configuration-view.tsx`).
+- **Pruebas:** nueva suite `tests/meta-marketing-write.test.ts` validando guardrails, payloads v26.0 y motor de sugerencias.
+
 ### Versión 3.1.0 (12/12/2026) - Limpieza de Residuos Heredados, Vercel Hobby & Supabase pg_cron + Vault
 - **Limpieza del Repositorio (residuos obsoletos del Mini-CRM v1 sin afectar módulos activos):**
   - Eliminados: `profiles_dump.sql` (0 bytes), `auditoria_info.md` (copia duplicada desactualizada), `components/navbar.tsx` (barra v1 sin uso reemplazada por `AppShell`), `app/actions/feasibility.ts`, `app/actions/renewals.ts`, `components/ui/skeleton.tsx` (sin importaciones) y carpeta temporal local `supabase/.temp/`.

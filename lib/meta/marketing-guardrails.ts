@@ -1,0 +1,371 @@
+export const DEFAULT_MAX_DAILY_BUDGET_USD = 50;
+export const DEFAULT_MAX_LIFETIME_BUDGET_USD = 1500;
+export const DEFAULT_TARGET_CPL_USD = 5;
+
+export const ALLOWED_CAMPAIGN_OBJECTIVES = [
+  'OUTCOME_LEADS',
+  'OUTCOME_TRAFFIC',
+  'OUTCOME_AWARENESS',
+  'OUTCOME_ENGAGEMENT',
+  'OUTCOME_SALES',
+] as const;
+
+export type MetaCampaignObjective = (typeof ALLOWED_CAMPAIGN_OBJECTIVES)[number];
+
+export const ALLOWED_SPECIAL_AD_CATEGORIES = [
+  'NONE',
+  'CREDIT',
+  'EMPLOYMENT',
+  'HOUSING',
+  'ISSUES_ELECTIONS_POLITICS',
+] as const;
+
+export type MetaSpecialAdCategory = (typeof ALLOWED_SPECIAL_AD_CATEGORIES)[number];
+
+export const ALLOWED_OPTIMIZATION_GOALS = [
+  'LEAD_GENERATION',
+  'QUALITY_LEAD',
+  'LINK_CLICKS',
+  'LANDING_PAGE_VIEWS',
+  'REACH',
+  'IMPRESSIONS',
+  'CONVERSATIONS',
+  'OFFSITE_CONVERSIONS',
+] as const;
+
+export type MetaOptimizationGoal = (typeof ALLOWED_OPTIMIZATION_GOALS)[number];
+
+export const ALLOWED_DESTINATION_TYPES = [
+  'ON_AD',
+  'WEBSITE',
+  'WHATSAPP',
+  'MESSENGER',
+] as const;
+
+export type MetaDestinationType = (typeof ALLOWED_DESTINATION_TYPES)[number];
+
+export const ALLOWED_CTA_TYPES = [
+  'LEARN_MORE',
+  'SIGN_UP',
+  'GET_QUOTE',
+  'CONTACT_US',
+  'APPLY_NOW',
+  'SEND_WHATSAPP_MESSAGE',
+  'BOOK_TRAVEL',
+] as const;
+
+export type MetaCtaType = (typeof ALLOWED_CTA_TYPES)[number];
+
+export interface BudgetGuardrailsConfig {
+  allowMetaWrites: boolean;
+  maxDailyBudgetUsd: number;
+  maxLifetimeBudgetUsd: number;
+}
+
+export function usdToMetaCents(usd: number): number {
+  if (!Number.isFinite(usd) || usd <= 0) {
+    throw new Error('El presupuesto debe ser un número positivo en USD.');
+  }
+  return Math.round(usd * 100);
+}
+
+export function validateBudgetGuardrails(params: {
+  dailyBudgetUsd?: number | null;
+  lifetimeBudgetUsd?: number | null;
+  guardrails: BudgetGuardrailsConfig;
+  requireBudget?: boolean;
+}): { dailyBudgetCents?: number; lifetimeBudgetCents?: number } {
+  const { dailyBudgetUsd, lifetimeBudgetUsd, guardrails, requireBudget = false } = params;
+
+  if (!guardrails.allowMetaWrites) {
+    throw new Error(
+      'Las operaciones de escritura en Meta Ads están desactivadas en /advertising/configuracion.'
+    );
+  }
+
+  const hasDaily = dailyBudgetUsd !== undefined && dailyBudgetUsd !== null;
+  const hasLifetime = lifetimeBudgetUsd !== undefined && lifetimeBudgetUsd !== null;
+
+  if (hasDaily && hasLifetime) {
+    throw new Error(
+      'No puedes definir presupuesto diario y presupuesto total simultáneamente en el mismo objeto de Meta.'
+    );
+  }
+
+  if (requireBudget && !hasDaily && !hasLifetime) {
+    throw new Error('Debes indicar un presupuesto diario o total en USD.');
+  }
+
+  const result: { dailyBudgetCents?: number; lifetimeBudgetCents?: number } = {};
+
+  if (hasDaily) {
+    const v = Number(dailyBudgetUsd);
+    if (!Number.isFinite(v) || v < 1) {
+      throw new Error('El presupuesto diario mínimo en Meta Ads es de 1.00 USD.');
+    }
+    if (v > guardrails.maxDailyBudgetUsd) {
+      throw new Error(
+        `El presupuesto diario (${v.toFixed(2)} USD) supera el tope de seguridad configurado (${guardrails.maxDailyBudgetUsd.toFixed(2)} USD/día). Ajústalo primero en /advertising/configuracion si realmente deseas invertir más.`
+      );
+    }
+    result.dailyBudgetCents = usdToMetaCents(v);
+  }
+
+  if (hasLifetime) {
+    const v = Number(lifetimeBudgetUsd);
+    if (!Number.isFinite(v) || v < 5) {
+      throw new Error('El presupuesto total mínimo recomendado es de 5.00 USD.');
+    }
+    if (v > guardrails.maxLifetimeBudgetUsd) {
+      throw new Error(
+        `El presupuesto total (${v.toFixed(2)} USD) supera el tope de seguridad configurado (${guardrails.maxLifetimeBudgetUsd.toFixed(2)} USD).`
+      );
+    }
+    result.lifetimeBudgetCents = usdToMetaCents(v);
+  }
+
+  return result;
+}
+
+export interface CreateCampaignPayloadInput {
+  name: string;
+  objective: MetaCampaignObjective;
+  specialAdCategories?: MetaSpecialAdCategory[];
+  budgetMode: 'CBO' | 'ABO';
+  dailyBudgetUsd?: number | null;
+  lifetimeBudgetUsd?: number | null;
+  enableAdsetBudgetSharing?: boolean;
+  guardrails: BudgetGuardrailsConfig;
+}
+
+/**
+ * Construye el payload oficial de Meta Marketing API v26.0 para crear una campaña.
+ * Por seguridad financiera TODA campaña nueva se crea obligatoriamente en estado PAUSED.
+ */
+export function buildMetaCampaignCreatePayload(
+  input: CreateCampaignPayloadInput
+): Record<string, unknown> {
+  const cleanName = input.name.trim();
+  if (cleanName.length < 3 || cleanName.length > 180) {
+    throw new Error('El nombre de la campaña debe tener entre 3 y 180 caracteres.');
+  }
+
+  const categories =
+    input.specialAdCategories && input.specialAdCategories.length > 0
+      ? input.specialAdCategories
+      : ['NONE'];
+
+  const payload: Record<string, unknown> = {
+    name: cleanName,
+    objective: input.objective,
+    buying_type: 'AUCTION',
+    status: 'PAUSED',
+    special_ad_categories: categories,
+  };
+
+  if (input.budgetMode === 'CBO') {
+    const budget = validateBudgetGuardrails({
+      dailyBudgetUsd: input.dailyBudgetUsd,
+      lifetimeBudgetUsd: input.lifetimeBudgetUsd,
+      guardrails: input.guardrails,
+      requireBudget: true,
+    });
+    if (budget.dailyBudgetCents) payload.daily_budget = budget.dailyBudgetCents;
+    if (budget.lifetimeBudgetCents) payload.lifetime_budget = budget.lifetimeBudgetCents;
+    payload.bid_strategy = 'LOWEST_COST_WITHOUT_CAP';
+  } else {
+    if (!input.guardrails.allowMetaWrites) {
+      throw new Error(
+        'Las operaciones de escritura en Meta Ads están desactivadas en /advertising/configuracion.'
+      );
+    }
+    // Obligatorio en Meta Marketing API v24.0+ / v26.0 para campañas ABO (sin presupuesto en campaña)
+    payload.is_adset_budget_sharing_enabled = Boolean(input.enableAdsetBudgetSharing);
+  }
+
+  return payload;
+}
+
+export interface CreateAdSetPayloadInput {
+  name: string;
+  metaCampaignId: string;
+  optimizationGoal: MetaOptimizationGoal;
+  destinationType: MetaDestinationType;
+  dailyBudgetUsd?: number | null;
+  lifetimeBudgetUsd?: number | null;
+  startTimeIso?: string | null;
+  endTimeIso?: string | null;
+  countries: string[];
+  ageMin?: number;
+  ageMax?: number;
+  genders?: number[];
+  advantageAudience?: boolean;
+  pageId?: string | null;
+  campaignHasCboBudget?: boolean;
+  guardrails: BudgetGuardrailsConfig;
+}
+
+/**
+ * Construye el payload oficial de Meta Marketing API v26.0 para crear un Ad Set.
+ * Por seguridad financiera TODO conjunto nuevo nace en estado PAUSED.
+ */
+export function buildMetaAdSetCreatePayload(
+  input: CreateAdSetPayloadInput
+): Record<string, unknown> {
+  const cleanName = input.name.trim();
+  if (cleanName.length < 3 || cleanName.length > 180) {
+    throw new Error('El nombre del conjunto debe tener entre 3 y 180 caracteres.');
+  }
+
+  const normalizedCountries = Array.from(
+    new Set(
+      input.countries
+        .map((c) => c.trim().toUpperCase())
+        .filter((c) => /^[A-Z]{2}$/.test(c))
+    )
+  );
+  if (normalizedCountries.length === 0) {
+    throw new Error('Debes seleccionar al menos un país ISO de 2 letras (ej. EC).');
+  }
+
+  const ageMin = Math.max(18, Math.min(65, Math.floor(input.ageMin ?? 22)));
+  const ageMax = Math.max(ageMin, Math.min(65, Math.floor(input.ageMax ?? 58)));
+
+  const targeting: Record<string, unknown> = {
+    geo_locations: {
+      countries: normalizedCountries,
+    },
+    age_min: ageMin,
+    age_max: ageMax,
+    targeting_automation: {
+      advantage_audience: input.advantageAudience === false ? 0 : 1,
+    },
+  };
+
+  if (input.genders && input.genders.length > 0) {
+    const validGenders = input.genders.filter((g) => g === 1 || g === 2);
+    if (validGenders.length > 0 && validGenders.length < 2) {
+      targeting.genders = validGenders;
+    }
+  }
+
+  const payload: Record<string, unknown> = {
+    name: cleanName,
+    campaign_id: input.metaCampaignId.trim(),
+    optimization_goal: input.optimizationGoal,
+    billing_event: 'IMPRESSIONS',
+    bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
+    destination_type: input.destinationType,
+    status: 'PAUSED',
+    targeting,
+  };
+
+  if (!input.campaignHasCboBudget) {
+    const budget = validateBudgetGuardrails({
+      dailyBudgetUsd: input.dailyBudgetUsd,
+      lifetimeBudgetUsd: input.lifetimeBudgetUsd,
+      guardrails: input.guardrails,
+      requireBudget: true,
+    });
+    if (budget.dailyBudgetCents) payload.daily_budget = budget.dailyBudgetCents;
+    if (budget.lifetimeBudgetCents) {
+      payload.lifetime_budget = budget.lifetimeBudgetCents;
+      if (!input.endTimeIso) {
+        throw new Error(
+          'Meta requiere una fecha de finalización (end_time) cuando usas presupuesto total (lifetime_budget) en un conjunto.'
+        );
+      }
+    }
+  } else if (!input.guardrails.allowMetaWrites) {
+    throw new Error(
+      'Las operaciones de escritura en Meta Ads están desactivadas en /advertising/configuracion.'
+    );
+  }
+
+  if (input.startTimeIso) payload.start_time = input.startTimeIso;
+  if (input.endTimeIso) payload.end_time = input.endTimeIso;
+
+  if (
+    input.pageId &&
+    (input.optimizationGoal === 'LEAD_GENERATION' ||
+      input.optimizationGoal === 'QUALITY_LEAD' ||
+      input.destinationType === 'ON_AD' ||
+      input.destinationType === 'WHATSAPP' ||
+      input.destinationType === 'MESSENGER')
+  ) {
+    payload.promoted_object = { page_id: input.pageId.trim() };
+  }
+
+  return payload;
+}
+
+export interface CreateAdCreativePayloadInput {
+  name: string;
+  pageId: string;
+  instagramActorId?: string | null;
+  imageHash: string;
+  primaryText: string;
+  headline: string;
+  description?: string | null;
+  destinationUrl?: string | null;
+  callToActionType: MetaCtaType;
+  leadGenFormId?: string | null;
+}
+
+/**
+ * Construye el payload oficial de Meta Marketing API v26.0 para crear un Ad Creative
+ * (compatible con Lead Ads con lead_gen_form_id o tráfico a URL/WhatsApp).
+ */
+export function buildMetaAdCreativePayload(
+  input: CreateAdCreativePayloadInput
+): Record<string, unknown> {
+  if (!input.pageId.trim()) {
+    throw new Error('Se requiere una Página de Facebook vinculada para crear el anuncio.');
+  }
+  if (!input.imageHash.trim()) {
+    throw new Error('Se requiere subir una imagen válida (image_hash) antes de crear el creativo.');
+  }
+  if (input.primaryText.trim().length < 5) {
+    throw new Error('El texto principal (copy) del anuncio debe tener al menos 5 caracteres.');
+  }
+  if (input.headline.trim().length < 3) {
+    throw new Error('El titular (headline) del anuncio debe tener al menos 3 caracteres.');
+  }
+
+  const ctaValue: Record<string, unknown> = {};
+  const cleanUrl = input.destinationUrl?.trim() || 'https://rsdsolutions.lat';
+  if (input.leadGenFormId?.trim()) {
+    ctaValue.lead_gen_form_id = input.leadGenFormId.trim();
+  } else {
+    ctaValue.link = cleanUrl;
+  }
+
+  const linkData: Record<string, unknown> = {
+    image_hash: input.imageHash.trim(),
+    message: input.primaryText.trim(),
+    name: input.headline.trim(),
+    link: cleanUrl,
+    call_to_action: {
+      type: input.callToActionType,
+      value: ctaValue,
+    },
+  };
+
+  if (input.description?.trim()) {
+    linkData.description = input.description.trim();
+  }
+
+  const objectStorySpec: Record<string, unknown> = {
+    page_id: input.pageId.trim(),
+    link_data: linkData,
+  };
+
+  if (input.instagramActorId?.trim()) {
+    objectStorySpec.instagram_user_id = input.instagramActorId.trim();
+  }
+
+  return {
+    name: input.name.trim(),
+    object_story_spec: objectStorySpec,
+  };
+}

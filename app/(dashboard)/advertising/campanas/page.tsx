@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getVerifiedAuthContext } from '@/utils/auth/server-role';
 import { getAdvertisingDashboardDataAction } from '@/app/actions/meta-advertising';
+import { getMarketingWriteContextAction } from '@/app/actions/meta-marketing';
 import { CampaignsTableView } from '@/components/advertising/campaigns-view';
 
 export const revalidate = 0;
@@ -15,6 +16,10 @@ export default async function AdvertisingCampaignsPage() {
   if (!auth) redirect('/login');
   if (auth.role !== 'admin') redirect('/advertising/leads');
 
-  const data = await getAdvertisingDashboardDataAction();
-  return <CampaignsTableView campaigns={data.campaigns} />;
+  const [data, writeCtx] = await Promise.all([
+    getAdvertisingDashboardDataAction(),
+    getMarketingWriteContextAction(),
+  ]);
+
+  return <CampaignsTableView campaigns={data.campaigns} writeContext={writeCtx} />;
 }

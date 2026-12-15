@@ -36,7 +36,8 @@ import {
   BarChart3,
   GitBranch,
   Send,
-  Plug
+  Plug,
+  Lightbulb
 } from 'lucide-react';
 
 interface NavItem {
@@ -68,6 +69,7 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: 'Resumen Ads', href: '/advertising', icon: BarChart3, roles: ['admin'] },
       { label: 'Campañas Meta', href: '/advertising/campanas', icon: Megaphone, roles: ['admin'] },
+      { label: 'Estrategias & Sugerencias', href: '/advertising/estrategias', icon: Lightbulb, roles: ['admin'] },
       { label: 'Leads Publicitarios', href: '/advertising/leads', icon: Users2, roles: ['admin', 'comercial'] },
       { label: 'Atribución', href: '/advertising/atribucion', icon: GitBranch, roles: ['admin'] },
       { label: 'Conversiones CAPI', href: '/advertising/conversiones', icon: Send, roles: ['admin'] },
@@ -214,6 +216,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (pathname.startsWith('/advertising/campanas')) return ['RSD Advertising', 'Campañas'];
     if (pathname.startsWith('/advertising/conjuntos')) return ['RSD Advertising', 'Conjuntos'];
     if (pathname.startsWith('/advertising/anuncios')) return ['RSD Advertising', 'Anuncios'];
+    if (pathname.startsWith('/advertising/estrategias')) return ['RSD Advertising', 'Estrategias & Sugerencias'];
     if (pathname.startsWith('/advertising/leads')) return ['RSD Advertising', 'Leads Publicitarios'];
     if (pathname.startsWith('/advertising/atribucion')) return ['RSD Advertising', 'Atribución'];
     if (pathname.startsWith('/advertising/conversiones')) return ['RSD Advertising', 'Conversiones CAPI'];

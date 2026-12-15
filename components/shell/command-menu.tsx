@@ -20,7 +20,8 @@ import {
   Users2,
   Megaphone,
   Send,
-  Plug
+  Plug,
+  Lightbulb
 } from 'lucide-react';
 
 interface CommandItem {
@@ -112,6 +113,14 @@ const COMMAND_ITEMS: CommandItem[] = [
     href: '/advertising',
     icon: Megaphone,
     keywords: ['meta', 'facebook', 'instagram', 'ads', 'advertising', 'publicidad', 'roas', 'cpl'],
+  },
+  {
+    id: 'advertising-strategies',
+    title: 'RSD Advertising — Estrategias & Sugerencias',
+    category: 'Navegación',
+    href: '/advertising/estrategias',
+    icon: Lightbulb,
+    keywords: ['estrategias', 'sugerencias', 'optimizacion', 'copys', 'hooks', 'marketing', 'meta'],
   },
   {
     id: 'advertising-leads',

@@ -42,6 +42,10 @@ export function AdvertisingConfigView({
     campaigns_sync_interval_min: initialSettings?.campaigns_sync_interval_min ?? 30,
     insights_sync_interval_min: initialSettings?.insights_sync_interval_min ?? 30,
     backfill_interval_min: initialSettings?.backfill_interval_min ?? 30,
+    max_daily_budget_usd: Number(initialSettings?.max_daily_budget_usd ?? 50),
+    max_lifetime_budget_usd: Number(initialSettings?.max_lifetime_budget_usd ?? 1500),
+    target_cpl_usd: Number(initialSettings?.target_cpl_usd ?? 5),
+    allow_meta_writes: initialSettings?.allow_meta_writes !== false,
   });
 
   const [stages, setStages] = useState<MetaFunnelStage[]>(initialStages);
@@ -216,6 +220,90 @@ export function AdvertisingConfigView({
                   className="w-4 h-4 rounded text-indigo-600"
                 />
               </label>
+            </div>
+
+            <div className="pt-4 border-t border-slate-800 space-y-3">
+              <div>
+                <p className="text-xs font-bold text-white">
+                  Guardrails Financieros & Motor de Optimización (Gestión Activa Meta Ads)
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  Topes máximos de presupuesto para prevenir errores al crear/editar campañas y meta de CPL para generar sugerencias automáticas.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                    Tope Presupuesto Diario (USD/día)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={10000}
+                    step="0.5"
+                    value={settings.max_daily_budget_usd}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        max_daily_budget_usd: Number(e.target.value) || 50,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                    Tope Presupuesto Total (USD)
+                  </label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={100000}
+                    step="5"
+                    value={settings.max_lifetime_budget_usd}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        max_lifetime_budget_usd: Number(e.target.value) || 1500,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                    CPL Objetivo para Sugerencias (USD)
+                  </label>
+                  <input
+                    type="number"
+                    min={0.5}
+                    max={500}
+                    step="0.5"
+                    value={settings.target_cpl_usd}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        target_cpl_usd: Number(e.target.value) || 5,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white font-mono"
+                  />
+                </div>
+                <label className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 cursor-pointer self-end">
+                  <div>
+                    <p className="font-bold text-white">Permitir escritura Meta</p>
+                    <p className="text-[10px] text-slate-400">Crear/editar campañas y anuncios</p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.allow_meta_writes}
+                    onChange={(e) =>
+                      setSettings({ ...settings, allow_meta_writes: e.target.checked })
+                    }
+                    className="w-4 h-4 rounded text-indigo-600"
+                  />
+                </label>
+              </div>
             </div>
 
             <div className="flex justify-end">

@@ -1079,6 +1079,10 @@ export async function updateCapiSettingsAction(payload: {
   campaigns_sync_interval_min: number;
   insights_sync_interval_min: number;
   backfill_interval_min: number;
+  max_daily_budget_usd?: number;
+  max_lifetime_budget_usd?: number;
+  target_cpl_usd?: number;
+  allow_meta_writes?: boolean;
 }) {
   const auth = await requireVerifiedAdmin();
   const admin = createAdminClient();
@@ -1090,25 +1094,42 @@ export async function updateCapiSettingsAction(payload: {
     };
   }
 
+  const updateRow: Record<string, unknown> = {
+    dataset_id: payload.dataset_id?.trim() || null,
+    lead_event_source: payload.lead_event_source.trim() || 'RSD Solutions CRM',
+    is_enabled: payload.is_enabled,
+    test_mode: payload.test_mode,
+    test_event_code: payload.test_event_code?.trim() || null,
+    send_hashed_pii: payload.send_hashed_pii,
+    campaigns_sync_interval_min: Math.max(5, Number(payload.campaigns_sync_interval_min) || 30),
+    insights_sync_interval_min: Math.max(5, Number(payload.insights_sync_interval_min) || 30),
+    backfill_interval_min: Math.max(5, Number(payload.backfill_interval_min) || 30),
+    updated_by: auth.user.id,
+  };
+
+  if (payload.max_daily_budget_usd !== undefined) {
+    updateRow.max_daily_budget_usd = Math.max(1, Math.min(10000, Number(payload.max_daily_budget_usd) || 50));
+  }
+  if (payload.max_lifetime_budget_usd !== undefined) {
+    updateRow.max_lifetime_budget_usd = Math.max(5, Math.min(100000, Number(payload.max_lifetime_budget_usd) || 1500));
+  }
+  if (payload.target_cpl_usd !== undefined) {
+    updateRow.target_cpl_usd = Math.max(0.5, Math.min(500, Number(payload.target_cpl_usd) || 5));
+  }
+  if (payload.allow_meta_writes !== undefined) {
+    updateRow.allow_meta_writes = Boolean(payload.allow_meta_writes);
+  }
+
   const { error } = await admin
     .from('meta_capi_settings')
-    .update({
-      dataset_id: payload.dataset_id?.trim() || null,
-      lead_event_source: payload.lead_event_source.trim() || 'RSD Solutions CRM',
-      is_enabled: payload.is_enabled,
-      test_mode: payload.test_mode,
-      test_event_code: payload.test_event_code?.trim() || null,
-      send_hashed_pii: payload.send_hashed_pii,
-      campaigns_sync_interval_min: Math.max(5, Number(payload.campaigns_sync_interval_min) || 30),
-      insights_sync_interval_min: Math.max(5, Number(payload.insights_sync_interval_min) || 30),
-      backfill_interval_min: Math.max(5, Number(payload.backfill_interval_min) || 30),
-      updated_by: auth.user.id,
-    })
+    .update(updateRow)
     .eq('workspace_key', DEFAULT_WORKSPACE_KEY);
 
   if (error) return { success: false, error: error.message };
   revalidatePath('/advertising/configuracion');
   revalidatePath('/advertising/conversiones');
+  revalidatePath('/advertising/campanas');
+  revalidatePath('/advertising/estrategias');
   return { success: true };
 }
 

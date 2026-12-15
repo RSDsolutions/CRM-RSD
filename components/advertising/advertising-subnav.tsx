@@ -13,6 +13,7 @@ import {
   Send,
   Plug,
   Settings,
+  Lightbulb,
 } from 'lucide-react';
 
 interface SubnavItem {
@@ -27,6 +28,7 @@ const SUBNAV_ITEMS: SubnavItem[] = [
   { label: 'Campañas', href: '/advertising/campanas', icon: Megaphone, adminOnly: true },
   { label: 'Conjuntos', href: '/advertising/conjuntos', icon: Layers, adminOnly: true },
   { label: 'Anuncios', href: '/advertising/anuncios', icon: ImageIcon, adminOnly: true },
+  { label: 'Estrategias', href: '/advertising/estrategias', icon: Lightbulb, adminOnly: true },
   { label: 'Leads publicitarios', href: '/advertising/leads', icon: Users2 },
   { label: 'Atribución', href: '/advertising/atribucion', icon: GitBranch, adminOnly: true },
   { label: 'Conversiones', href: '/advertising/conversiones', icon: Send, adminOnly: true },

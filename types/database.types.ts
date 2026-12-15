@@ -1269,6 +1269,10 @@ export interface MetaCapiSettings {
   campaigns_sync_interval_min: number;
   insights_sync_interval_min: number;
   backfill_interval_min: number;
+  max_daily_budget_usd?: number;
+  max_lifetime_budget_usd?: number;
+  target_cpl_usd?: number;
+  allow_meta_writes?: boolean;
   updated_by: string | null;
   updated_at: string;
 }
@@ -1417,4 +1421,104 @@ export interface MetaSupabaseCronStatus {
   jobs: MetaCronJobStatusItem[];
   detected_app_base_url: string | null;
   error?: string;
+}
+
+export type MetaMarketingStrategyStatus =
+  | 'Borrador'
+  | 'Activa'
+  | 'En prueba'
+  | 'Pausada'
+  | 'Completada'
+  | 'Archivada';
+
+export interface MetaMarketingStrategy {
+  id: string;
+  workspace_key: string;
+  organization_id: string | null;
+  title: string;
+  service_line: string;
+  status: MetaMarketingStrategyStatus;
+  objective: string;
+  priority: 'Alta' | 'Media' | 'Baja';
+  target_audience: string | null;
+  value_proposition: string | null;
+  hooks_and_copies: string | null;
+  hypothesis: string | null;
+  learnings: string | null;
+  monthly_budget_usd: number | null;
+  target_cpl_usd: number | null;
+  linked_meta_campaign_ids: string[];
+  owner_id: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type MetaSuggestionSource = 'auto_engine' | 'manual' | 'advisor';
+export type MetaSuggestionCategory =
+  | 'presupuesto'
+  | 'pausa'
+  | 'activacion'
+  | 'creativo'
+  | 'segmentacion'
+  | 'embudo'
+  | 'estrategia';
+export type MetaSuggestionSeverity = 'critica' | 'alta' | 'media' | 'info';
+export type MetaSuggestionActionType =
+  | 'pause_campaign'
+  | 'activate_campaign'
+  | 'update_campaign_budget'
+  | 'pause_adset'
+  | 'activate_adset'
+  | 'update_adset_budget'
+  | 'pause_ad'
+  | 'activate_ad'
+  | 'create_campaign_draft'
+  | 'manual_note';
+export type MetaSuggestionStatus = 'pending' | 'approved' | 'applied' | 'dismissed';
+
+export interface MetaMarketingSuggestion {
+  id: string;
+  workspace_key: string;
+  organization_id: string | null;
+  strategy_id: string | null;
+  source: MetaSuggestionSource;
+  category: MetaSuggestionCategory;
+  severity: MetaSuggestionSeverity;
+  title: string;
+  rationale: string;
+  recommended_action_type: MetaSuggestionActionType;
+  target_entity_type: 'campaign' | 'adset' | 'ad' | 'strategy' | 'account' | null;
+  target_meta_id: string | null;
+  target_entity_name: string | null;
+  action_payload: Record<string, unknown>;
+  metrics_snapshot: Record<string, unknown>;
+  dedupe_key: string | null;
+  status: MetaSuggestionStatus;
+  decision_notes: string | null;
+  created_by: string | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  applied_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MetaWriteAuditLog {
+  id: string;
+  workspace_key: string;
+  organization_id: string | null;
+  actor_user_id: string | null;
+  ad_account_id: string | null;
+  suggestion_id: string | null;
+  action_type: string;
+  entity_type: string;
+  target_meta_id: string | null;
+  entity_name: string | null;
+  before_state: Record<string, unknown>;
+  after_state: Record<string, unknown>;
+  meta_response: Record<string, unknown>;
+  status: 'succeeded' | 'failed';
+  error_message: string | null;
+  created_at: string;
 }

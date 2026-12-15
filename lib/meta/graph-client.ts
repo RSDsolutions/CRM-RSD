@@ -226,3 +226,78 @@ export async function metaGraphPaginate<T>(
 
   return { items, pagesFetched, lastUsage, throttledEarly };
 }
+
+/**
+ * Envía una petición multipart/form-data a Meta Graph API (ej. subida de imágenes a /act_{id}/adimages).
+ */
+export async function metaGraphUploadMultipart<T>(
+  pathOrEndpoint: string,
+  options: {
+    accessToken: string;
+    formData: FormData;
+    timeoutMs?: number;
+  }
+): Promise<GraphResponse<T>> {
+  const { accessToken, formData, timeoutMs = 30_000 } = options;
+  const cleanPath = pathOrEndpoint.startsWith('/') ? pathOrEndpoint : `/${pathOrEndpoint}`;
+  const url = new URL(`${getMetaGraphBaseUrl()}${cleanPath}`);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  let response: Response;
+  try {
+    response = await fetch(url.toString(), {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: formData,
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+  } catch (err) {
+    clearTimeout(timer);
+    const msg =
+      err instanceof Error && err.name === 'AbortError'
+        ? `Tiempo de espera excedido (${timeoutMs}ms) subiendo archivo a Meta Graph API.`
+        : `Error de red subiendo archivo a Meta Graph API: ${err instanceof Error ? err.message : 'desconocido'}`;
+    throw new MetaGraphApiError({ message: msg, httpStatus: 0 });
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const usage = parseMetaUsageHeaders(response.headers);
+  const rawText = await response.text();
+  let json: Record<string, unknown> | null = null;
+  if (rawText) {
+    try {
+      json = JSON.parse(rawText) as Record<string, unknown>;
+    } catch {
+      json = { raw: rawText.slice(0, 500) };
+    }
+  }
+
+  if (!response.ok) {
+    const errObj = (json as MetaGraphErrorBody | null)?.error;
+    throw new MetaGraphApiError({
+      message:
+        errObj?.error_user_msg ||
+        errObj?.message ||
+        `Meta Graph API respondió HTTP ${response.status} al subir archivo`,
+      httpStatus: response.status,
+      code: errObj?.code ?? null,
+      subcode: errObj?.error_subcode ?? null,
+      fbtraceId: errObj?.fbtrace_id ?? null,
+      usage,
+      responseBody: json,
+    });
+  }
+
+  return {
+    data: (json ?? {}) as T,
+    httpStatus: response.status,
+    usage,
+  };
+}
