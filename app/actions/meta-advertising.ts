@@ -573,7 +573,7 @@ export async function getAdSetsAndAdsAction() {
       admin.from('meta_ads').select('*').eq('workspace_key', DEFAULT_WORKSPACE_KEY).order('name'),
       admin
         .from('meta_insights_daily')
-        .select('entity_level, meta_entity_id, spend, impressions, clicks, meta_leads_count')
+        .select('entity_level, meta_entity_id, spend, impressions, clicks, meta_leads_count, actions')
         .eq('workspace_key', DEFAULT_WORKSPACE_KEY)
         .in('entity_level', ['adset', 'ad']),
     ]);
@@ -583,15 +583,28 @@ export async function getAdSetsAndAdsAction() {
 
   const metricsByEntity = new Map<
     string,
-    { spend: number; impressions: number; clicks: number; metaLeads: number }
+    { spend: number; impressions: number; clicks: number; metaLeads: number; waConversations: number }
   >();
   for (const row of insights || []) {
     const key = `${row.entity_level}:${row.meta_entity_id}`;
-    const prev = metricsByEntity.get(key) || { spend: 0, impressions: 0, clicks: 0, metaLeads: 0 };
+    const prev = metricsByEntity.get(key) || {
+      spend: 0,
+      impressions: 0,
+      clicks: 0,
+      metaLeads: 0,
+      waConversations: 0,
+    };
     prev.spend += Number(row.spend || 0);
     prev.impressions += Number(row.impressions || 0);
     prev.clicks += Number(row.clicks || 0);
     prev.metaLeads += Number(row.meta_leads_count || 0);
+    if (Array.isArray(row.actions)) {
+      for (const act of row.actions as Array<{ action_type?: string; value?: string | number }>) {
+        if (act?.action_type === 'onsite_conversion.messaging_conversation_started_7d') {
+          prev.waConversations += Number(act.value || 0);
+        }
+      }
+    }
     metricsByEntity.set(key, prev);
   }
 
@@ -604,6 +617,7 @@ export async function getAdSetsAndAdsAction() {
         impressions: 0,
         clicks: 0,
         metaLeads: 0,
+        waConversations: 0,
       },
     })),
     ads: ((ads as MetaAd[]) || []).map((a) => ({
@@ -615,6 +629,7 @@ export async function getAdSetsAndAdsAction() {
         impressions: 0,
         clicks: 0,
         metaLeads: 0,
+        waConversations: 0,
       },
     })),
   };

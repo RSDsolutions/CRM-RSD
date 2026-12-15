@@ -10,7 +10,8 @@ function isPublicSignedApiRoute(pathname: string): boolean {
     pathname === '/api/webhooks/meta' ||
     pathname.startsWith('/api/webhooks/meta/') ||
     pathname.startsWith('/api/cron/meta/') ||
-    pathname === '/api/marketing/sync'
+    pathname === '/api/marketing/sync' ||
+    pathname === '/privacidad'
   );
 }
 

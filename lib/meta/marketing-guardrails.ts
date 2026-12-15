@@ -50,6 +50,7 @@ export const ALLOWED_CTA_TYPES = [
   'GET_QUOTE',
   'CONTACT_US',
   'APPLY_NOW',
+  'WHATSAPP_MESSAGE',
   'SEND_WHATSAPP_MESSAGE',
   'BOOK_TRAVEL',
 ] as const;
@@ -299,22 +300,33 @@ export function buildMetaAdSetCreatePayload(
   return payload;
 }
 
+export interface CreativeCarouselCardInput {
+  imageHash: string;
+  headline: string;
+  description?: string | null;
+  link?: string | null;
+}
+
 export interface CreateAdCreativePayloadInput {
   name: string;
   pageId: string;
   instagramActorId?: string | null;
-  imageHash: string;
+  imageHash?: string | null;
+  carouselCards?: CreativeCarouselCardInput[];
   primaryText: string;
   headline: string;
   description?: string | null;
   destinationUrl?: string | null;
   callToActionType: MetaCtaType;
   leadGenFormId?: string | null;
+  whatsappWelcomeMessage?: string | null;
 }
 
 /**
- * Construye el payload oficial de Meta Marketing API v26.0 para crear un Ad Creative
- * (compatible con Lead Ads con lead_gen_form_id o tráfico a URL/WhatsApp).
+ * Construye el payload oficial de Meta Marketing API v26.0 para crear un Ad Creative:
+ * - Soporta Imagen Única (image_hash) y Carrusel multi-lámina (2 a 10 child_attachments).
+ * - Soporta Click-to-WhatsApp nativo (WHATSAPP_MESSAGE + app_destination WHATSAPP + page_welcome_message).
+ * - Soporta Meta Lead Ads con Formulario Instantáneo (lead_gen_form_id).
  */
 export function buildMetaAdCreativePayload(
   input: CreateAdCreativePayloadInput
@@ -322,37 +334,100 @@ export function buildMetaAdCreativePayload(
   if (!input.pageId.trim()) {
     throw new Error('Se requiere una Página de Facebook vinculada para crear el anuncio.');
   }
-  if (!input.imageHash.trim()) {
-    throw new Error('Se requiere subir una imagen válida (image_hash) antes de crear el creativo.');
-  }
   if (input.primaryText.trim().length < 5) {
     throw new Error('El texto principal (copy) del anuncio debe tener al menos 5 caracteres.');
   }
-  if (input.headline.trim().length < 3) {
-    throw new Error('El titular (headline) del anuncio debe tener al menos 3 caracteres.');
+
+  const cards = (input.carouselCards || []).filter((c) => c.imageHash?.trim());
+  const isCarousel = cards.length > 0;
+
+  if (isCarousel) {
+    if (cards.length < 2 || cards.length > 10) {
+      throw new Error('Un anuncio de Carrusel en Meta requiere entre 2 y 10 láminas con imagen subida.');
+    }
+    for (let idx = 0; idx < cards.length; idx++) {
+      const card = cards[idx];
+      if (!card.headline || card.headline.trim().length < 3) {
+        throw new Error(`La lámina #${idx + 1} del carrusel necesita un titular (mín. 3 caracteres).`);
+      }
+    }
+  } else {
+    if (!input.imageHash?.trim()) {
+      throw new Error('Se requiere subir una imagen válida (image_hash) antes de crear el creativo.');
+    }
+    if (input.headline.trim().length < 3) {
+      throw new Error('El titular (headline) del anuncio debe tener al menos 3 caracteres.');
+    }
   }
 
+  const isWhatsAppCta =
+    input.callToActionType === 'WHATSAPP_MESSAGE' ||
+    input.callToActionType === 'SEND_WHATSAPP_MESSAGE';
+  const normalizedCtaType = isWhatsAppCta ? 'WHATSAPP_MESSAGE' : input.callToActionType;
+
   const ctaValue: Record<string, unknown> = {};
-  const cleanUrl = input.destinationUrl?.trim() || 'https://rsdsolutions.lat';
+  let cleanUrl = input.destinationUrl?.trim() || '';
+
   if (input.leadGenFormId?.trim()) {
     ctaValue.lead_gen_form_id = input.leadGenFormId.trim();
+    if (!cleanUrl) cleanUrl = 'https://crm-rsd.vercel.app/privacidad';
+  } else if (isWhatsAppCta) {
+    ctaValue.app_destination = 'WHATSAPP';
+    if (!cleanUrl || cleanUrl.includes('rsdsolutions.lat')) {
+      cleanUrl = 'https://api.whatsapp.com/send';
+    }
   } else {
+    if (!cleanUrl) cleanUrl = 'https://crm-rsd.vercel.app/privacidad';
     ctaValue.link = cleanUrl;
   }
 
-  const linkData: Record<string, unknown> = {
-    image_hash: input.imageHash.trim(),
-    message: input.primaryText.trim(),
-    name: input.headline.trim(),
-    link: cleanUrl,
-    call_to_action: {
-      type: input.callToActionType,
-      value: ctaValue,
-    },
+  const callToAction = {
+    type: normalizedCtaType,
+    value: ctaValue,
   };
 
-  if (input.description?.trim()) {
-    linkData.description = input.description.trim();
+  const linkData: Record<string, unknown> = {
+    message: input.primaryText.trim(),
+    link: cleanUrl,
+    call_to_action: callToAction,
+  };
+
+  if (isCarousel) {
+    linkData.child_attachments = cards.map((card) => {
+      const attachment: Record<string, unknown> = {
+        image_hash: card.imageHash.trim(),
+        name: card.headline.trim(),
+        link: card.link?.trim() || cleanUrl,
+        call_to_action: callToAction,
+      };
+      if (card.description?.trim()) {
+        attachment.description = card.description.trim();
+      }
+      return attachment;
+    });
+    linkData.multi_share_end_card = false;
+    linkData.multi_share_optimized = false;
+  } else {
+    linkData.image_hash = input.imageHash!.trim();
+    linkData.name = input.headline.trim();
+    if (input.description?.trim()) {
+      linkData.description = input.description.trim();
+    }
+  }
+
+  if (isWhatsAppCta && input.whatsappWelcomeMessage?.trim()) {
+    linkData.page_welcome_message = JSON.stringify({
+      type: 'VISUAL_EDITOR',
+      version: 2,
+      landing_screen_type: 'welcome_message',
+      media_type: 'text',
+      text_format: {
+        customer_action_type: 'autofill_message',
+        message: {
+          text: input.whatsappWelcomeMessage.trim(),
+        },
+      },
+    });
   }
 
   const objectStorySpec: Record<string, unknown> = {

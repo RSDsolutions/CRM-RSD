@@ -116,6 +116,34 @@ describe('Meta Marketing API v26.0 Write Guardrails & Payloads', () => {
       value: { lead_gen_form_id: '987654321' },
     });
   });
+
+  it('builds compliant v26.0 Click-to-WhatsApp Carousel creative with child_attachments and page_welcome_message', () => {
+    const creative = buildMetaAdCreativePayload({
+      name: 'R3_CITAS_175_Carrusel',
+      pageId: '1158085834062627',
+      instagramActorId: '17841479281813937',
+      carouselCards: [
+        { imageHash: 'hash_s1', headline: '¿Citas perdidas en WhatsApp?', description: 'Sistema de citas $175' },
+        { imageHash: 'hash_s2', headline: 'Demo en 48h · Entrega 72h', description: 'Pago contraentrega' },
+      ],
+      primaryText: 'Crea tu Sistema de Citas a medida por $175 a contraentrega en Ecuador.',
+      headline: 'Sistema de Citas $175',
+      callToActionType: 'WHATSAPP_MESSAGE',
+      whatsappWelcomeMessage: '¡Hola! ¿De qué rubro es tu negocio y qué te quita más tiempo hoy?',
+    });
+
+    const spec = creative.object_story_spec as Record<string, unknown>;
+    const linkData = spec.link_data as Record<string, unknown>;
+    expect(linkData.link).toBe('https://api.whatsapp.com/send');
+    expect(linkData.call_to_action).toEqual({
+      type: 'WHATSAPP_MESSAGE',
+      value: { app_destination: 'WHATSAPP' },
+    });
+    expect(Array.isArray(linkData.child_attachments)).toBe(true);
+    expect((linkData.child_attachments as unknown[]).length).toBe(2);
+    expect(typeof linkData.page_welcome_message).toBe('string');
+    expect(String(linkData.page_welcome_message)).toContain('autofill_message');
+  });
 });
 
 describe('Optimization Suggestions Engine (Real Meta + CRM Rules)', () => {

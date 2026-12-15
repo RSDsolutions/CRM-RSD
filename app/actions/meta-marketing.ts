@@ -5,6 +5,7 @@ import { createAdminClient } from '@/utils/supabase/admin';
 import { requireVerifiedAdmin } from '@/utils/auth/server-role';
 import { DEFAULT_WORKSPACE_KEY } from '@/lib/meta/config';
 import {
+  CreativeCarouselCardInput,
   DEFAULT_MAX_DAILY_BUDGET_USD,
   DEFAULT_MAX_LIFETIME_BUDGET_USD,
   DEFAULT_TARGET_CPL_USD,
@@ -18,6 +19,7 @@ import {
   createMetaAdSetInApi,
   createMetaAdWithCreativeInApi,
   createMetaCampaignInApi,
+  createMetaLeadFormInApi,
   updateMetaAdInApi,
   updateMetaAdSetInApi,
   updateMetaCampaignInApi,
@@ -296,13 +298,15 @@ export async function uploadMetaAdImageAction(formData: FormData) {
 export async function createMetaAdWithCreativeAction(input: {
   metaAdSetId: string;
   adName: string;
-  imageHash: string;
+  imageHash?: string | null;
+  carouselCards?: CreativeCarouselCardInput[];
   primaryText: string;
   headline: string;
   description?: string | null;
   destinationUrl?: string | null;
   callToActionType: MetaCtaType;
   leadGenFormId?: string | null;
+  whatsappWelcomeMessage?: string | null;
   pageId?: string | null;
   instagramActorId?: string | null;
 }) {
@@ -318,6 +322,31 @@ export async function createMetaAdWithCreativeAction(input: {
     return {
       success: false,
       error: err instanceof Error ? err.message : 'No se pudo crear el anuncio en Meta.',
+    };
+  }
+}
+
+export async function createMetaLeadFormAction(input: {
+  pageId: string;
+  name: string;
+  privacyPolicyUrl: string;
+  followUpActionUrl?: string | null;
+  introTitle?: string;
+  introBody?: string;
+  customQuestions?: Array<{ key: string; label: string; options: string[] }>;
+}) {
+  const auth = await requireVerifiedAdmin();
+  try {
+    const res = await createMetaLeadFormInApi({
+      ...input,
+      actorUserId: auth.user.id,
+    });
+    if (res.success) revalidateAdvertisingPaths();
+    return res;
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'No se pudo crear el formulario Lead Ads en Meta.',
     };
   }
 }

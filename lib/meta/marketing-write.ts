@@ -6,13 +6,14 @@ import {
   metaGraphUploadMultipart,
   MetaGraphApiError,
 } from './graph-client';
-import { getActiveConnectionWithToken } from './tokens';
+import { getActiveConnectionWithToken, getPageAccessToken } from './tokens';
 import { sanitizeForLog } from './hashing';
 import {
   BudgetGuardrailsConfig,
   buildMetaAdCreativePayload,
   buildMetaAdSetCreatePayload,
   buildMetaCampaignCreatePayload,
+  CreativeCarouselCardInput,
   DEFAULT_MAX_DAILY_BUDGET_USD,
   DEFAULT_MAX_LIFETIME_BUDGET_USD,
   MetaCampaignObjective,
@@ -709,13 +710,15 @@ export async function createMetaAdWithCreativeInApi(params: {
   actorUserId: string;
   metaAdSetId: string;
   adName: string;
-  imageHash: string;
+  imageHash?: string | null;
+  carouselCards?: CreativeCarouselCardInput[];
   primaryText: string;
   headline: string;
   description?: string | null;
   destinationUrl?: string | null;
   callToActionType: MetaCtaType;
   leadGenFormId?: string | null;
+  whatsappWelcomeMessage?: string | null;
   pageId?: string | null;
   instagramActorId?: string | null;
 }) {
@@ -769,12 +772,14 @@ export async function createMetaAdWithCreativeInApi(params: {
     pageId,
     instagramActorId: params.instagramActorId,
     imageHash: params.imageHash,
+    carouselCards: params.carouselCards,
     primaryText: params.primaryText,
     headline: params.headline,
     description: params.description,
     destinationUrl: params.destinationUrl,
     callToActionType: params.callToActionType,
     leadGenFormId: params.leadGenFormId,
+    whatsappWelcomeMessage: params.whatsappWelcomeMessage,
   });
 
   try {
@@ -834,8 +839,11 @@ export async function createMetaAdWithCreativeInApi(params: {
         creative_summary: {
           headline: params.headline.trim(),
           primary_text: params.primaryText.trim(),
-          image_hash: params.imageHash,
+          image_hash: params.imageHash || params.carouselCards?.[0]?.imageHash || null,
+          format: params.carouselCards && params.carouselCards.length >= 2 ? 'carousel' : 'single_image',
+          carousel_cards_count: params.carouselCards?.length || 0,
           cta: params.callToActionType,
+          whatsapp_welcome_message: params.whatsappWelcomeMessage || null,
           destination_url: params.destinationUrl || null,
         },
         meta_form_id: params.leadGenFormId?.trim() || null,
@@ -975,6 +983,130 @@ export async function updateMetaAdInApi(params: {
       entityName: existing.name,
       beforeState,
       afterState: payload,
+      status: 'failed',
+      errorMessage: msg,
+    });
+    return { success: false, error: msg };
+  }
+}
+
+/**
+ * 8. CREAR FORMULARIO INSTANTÁNEO DE LEAD ADS EN LA PÁGINA DE FACEBOOK (/{page_id}/leadgen_forms)
+ */
+export async function createMetaLeadFormInApi(params: {
+  actorUserId: string;
+  pageId: string;
+  name: string;
+  privacyPolicyUrl: string;
+  followUpActionUrl?: string | null;
+  introTitle?: string;
+  introBody?: string;
+  customQuestions?: Array<{ key: string; label: string; options: string[] }>;
+}) {
+  const { admin, guardrails } = await getWriteContext();
+  if (!guardrails.allowMetaWrites) {
+    return {
+      success: false,
+      error: 'Las operaciones de escritura en Meta Ads están desactivadas en /advertising/configuracion.',
+    };
+  }
+
+  const pageTokenInfo = await getPageAccessToken(params.pageId);
+  if (!pageTokenInfo) {
+    return {
+      success: false,
+      error: 'No se encontró un token de acceso válido para la Página seleccionada.',
+    };
+  }
+
+  const questions: Record<string, unknown>[] = [
+    { type: 'FULL_NAME', key: 'full_name' },
+    { type: 'PHONE', key: 'phone_number' },
+    { type: 'EMAIL', key: 'email' },
+  ];
+
+  for (const cq of params.customQuestions || []) {
+    if (!cq.label?.trim() || !cq.options?.length) continue;
+    questions.push({
+      type: 'CUSTOM',
+      key: cq.key,
+      label: cq.label.trim(),
+      options: cq.options.map((opt, idx) => ({
+        value: opt.trim(),
+        key: `${cq.key}_${idx + 1}`,
+      })),
+    });
+  }
+
+  const payload: Record<string, unknown> = {
+    name: params.name.trim(),
+    locale: 'ES_LA',
+    questions,
+    privacy_policy: {
+      url: params.privacyPolicyUrl.trim(),
+      link_text: 'Política de Privacidad RSD Solutions',
+    },
+    follow_up_action_url: params.followUpActionUrl?.trim() || params.privacyPolicyUrl.trim(),
+    is_optimized_for_quality: true,
+  };
+
+  if (params.introTitle?.trim() || params.introBody?.trim()) {
+    payload.context_card = {
+      title: params.introTitle?.trim() || 'Diagnóstico Gratis + Demo en 48h',
+      style: 'PARAGRAPH_STYLE',
+      content: [
+        params.introBody?.trim() ||
+          'Cuéntanos brevemente tu negocio. Te mostramos una demo funcional en 48h y pagas 100% a contraentrega cuando tu sistema esté listo.',
+      ],
+      button_text: 'Continuar',
+    };
+  }
+
+  try {
+    const res = await metaGraphRequest<{ id?: string }>(`/${params.pageId.trim()}/leadgen_forms`, {
+      method: 'POST',
+      accessToken: pageTokenInfo.token,
+      body: payload,
+      timeoutMs: 25_000,
+    });
+
+    const formId = res.data?.id;
+    if (!formId) {
+      throw new Error('Meta no devolvió un ID de formulario confirmado.');
+    }
+
+    await admin.from('meta_forms').upsert(
+      {
+        workspace_key: DEFAULT_WORKSPACE_KEY,
+        meta_form_id: formId,
+        meta_page_id: params.pageId.trim(),
+        name: params.name.trim(),
+        status: 'ACTIVE',
+        questions_schema: questions,
+        last_synced_at: new Date().toISOString(),
+      },
+      { onConflict: 'workspace_key,meta_form_id' }
+    );
+
+    await recordWriteAudit({
+      actorUserId: params.actorUserId,
+      actionType: 'create_lead_form',
+      entityType: 'lead_form',
+      targetMetaId: formId,
+      entityName: params.name.trim(),
+      afterState: { page_id: params.pageId, questions_count: questions.length },
+      metaResponse: res.data as Record<string, unknown>,
+      status: 'succeeded',
+    });
+
+    return { success: true, metaFormId: formId, name: params.name.trim() };
+  } catch (err) {
+    const msg = formatMetaWriteError(err);
+    await recordWriteAudit({
+      actorUserId: params.actorUserId,
+      actionType: 'create_lead_form',
+      entityType: 'lead_form',
+      entityName: params.name.trim(),
       status: 'failed',
       errorMessage: msg,
     });

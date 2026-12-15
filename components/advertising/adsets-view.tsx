@@ -34,6 +34,7 @@ export interface AdSetWithMetrics extends MetaAdSet {
     impressions: number;
     clicks: number;
     metaLeads: number;
+    waConversations?: number;
   };
 }
 
@@ -250,7 +251,8 @@ export function AdSetsView({
                   <th className="px-3 py-3 text-right">Presupuesto</th>
                   <th className="px-3 py-3 text-right">Inversión</th>
                   <th className="px-3 py-3 text-right">Clics</th>
-                  <th className="px-3 py-3 text-right">Leads Meta</th>
+                  <th className="px-3 py-3 text-right">Conv. WA</th>
+                  <th className="px-3 py-3 text-right">Leads Form</th>
                   <th className="px-4 py-3 text-right">Acciones Meta</th>
                 </tr>
               </thead>
@@ -283,6 +285,9 @@ export function AdSetsView({
                       </td>
                       <td className="px-3 py-3 text-right text-slate-300">
                         {s.metrics.clicks.toLocaleString('es-EC')}
+                      </td>
+                      <td className="px-3 py-3 text-right font-bold text-emerald-300">
+                        {s.metrics.waConversations || 0}
                       </td>
                       <td className="px-3 py-3 text-right font-bold text-indigo-300">
                         {s.metrics.metaLeads}
