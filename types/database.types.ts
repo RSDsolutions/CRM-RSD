@@ -1716,3 +1716,97 @@ export interface OrganicSocialSnapshot {
   created_at: string;
   updated_at: string;
 }
+
+// ─── WhatsApp Business Cloud API + Coexistencia + CAPI ───────
+export type WhatsAppAccountMode = 'test_sandbox' | 'cloud_api' | 'coexistence';
+export type WhatsAppConversationStatus = 'abierta' | 'resuelta' | 'archivada';
+export type WhatsAppMessageDirection = 'inbound' | 'outbound' | 'outbound_echo';
+export type WhatsAppMessageSource = 'customer' | 'crm' | 'mobile_app_echo' | 'system';
+export type WhatsAppMessageStatus = 'received' | 'sent' | 'delivered' | 'read' | 'failed';
+
+export interface WhatsAppAccountPublic {
+  id: string;
+  workspace_key: string;
+  waba_id: string;
+  phone_number_id: string;
+  display_phone_number: string;
+  verified_name: string | null;
+  mode: WhatsAppAccountMode;
+  capi_dataset_id: string | null;
+  embedded_config_id: string | null;
+  has_custom_token: boolean;
+  is_default: boolean;
+  is_active: boolean;
+  webhook_subscribed: boolean;
+  quality_rating: string | null;
+  last_synced_at: string | null;
+  created_at: string;
+}
+
+export interface WhatsAppConversation {
+  id: string;
+  workspace_key: string;
+  account_id: string;
+  lead_id: string | null;
+  wa_id: string;
+  profile_name: string | null;
+  last_message_preview: string | null;
+  last_message_at: string;
+  last_inbound_at: string | null;
+  last_outbound_at: string | null;
+  unread_count: number;
+  status: WhatsAppConversationStatus;
+  is_from_ctwa_ad: boolean;
+  ctwa_clid: string | null;
+  referral_ad_id: string | null;
+  referral_source_id: string | null;
+  referral_headline: string | null;
+  referral_source_url: string | null;
+  service_window_until: string | null;
+  free_entry_window_until: string | null;
+  created_at: string;
+  updated_at: string;
+  leads?: {
+    id: string;
+    company_name: string;
+    contact_name: string;
+    status: string;
+    lead_source: string | null;
+  } | null;
+}
+
+export interface WhatsAppMessage {
+  id: string;
+  workspace_key: string;
+  conversation_id: string;
+  account_id: string;
+  wa_message_id: string;
+  direction: WhatsAppMessageDirection;
+  source: WhatsAppMessageSource;
+  message_type: string;
+  body_text: string | null;
+  media_id: string | null;
+  media_mime_type: string | null;
+  media_caption: string | null;
+  status: WhatsAppMessageStatus;
+  error_message: string | null;
+  sent_by: string | null;
+  wa_timestamp: string;
+  created_at: string;
+}
+
+export interface WhatsAppCapiEvent {
+  id: string;
+  conversation_id: string | null;
+  lead_id: string | null;
+  event_id: string;
+  event_name: string;
+  ctwa_clid: string;
+  dataset_id: string;
+  value_usd: number | null;
+  currency: string;
+  status: 'queued' | 'sent' | 'failed';
+  error_message: string | null;
+  sent_at: string | null;
+  created_at: string;
+}

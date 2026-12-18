@@ -7,6 +7,7 @@ import {
   verifyMetaWebhookChallenge,
 } from '@/lib/meta/webhooks';
 import { processPendingWebhookEvents } from '@/lib/meta/lead-capture';
+import { ingestWhatsAppWebhookPayload } from '@/lib/whatsapp/service';
 import { checkSlidingRateLimit } from '@/lib/meta/rate-limit';
 import { sanitizeForLog } from '@/lib/meta/hashing';
 
@@ -83,6 +84,21 @@ export async function POST(request: NextRequest) {
     parsedBody = JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: 'Malformed JSON body' }, { status: 400 });
+  }
+
+  // Enrutar webhooks oficiales de WhatsApp Business Cloud API / Coexistencia
+  if (
+    parsedBody &&
+    typeof parsedBody === 'object' &&
+    (parsedBody as { object?: string }).object === 'whatsapp_business_account'
+  ) {
+    try {
+      const waResult = await ingestWhatsAppWebhookPayload(parsedBody);
+      return NextResponse.json({ received: true, channel: 'whatsapp', ...waResult }, { status: 200 });
+    } catch (err) {
+      console.error('[Meta Webhook WhatsApp] Error:', sanitizeForLog(String(err)));
+      return NextResponse.json({ received: true, channel: 'whatsapp', error: 'logged' }, { status: 200 });
+    }
   }
 
   const extracted = extractLeadgenWebhookItems(parsedBody);

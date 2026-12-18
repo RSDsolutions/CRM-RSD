@@ -109,6 +109,14 @@ const COMMAND_ITEMS: CommandItem[] = [
     keywords: ['dashboard', 'metricas', 'kpi', 'direccion', 'estadisticas'],
   },
   {
+    id: 'whatsapp-inbox',
+    title: 'WhatsApp Inbox (Chats en vivo + Coexistencia + CAPI)',
+    category: 'Navegación',
+    href: '/whatsapp',
+    icon: Send,
+    keywords: ['whatsapp', 'chat', 'mensajes', 'inbox', 'coexistencia', 'ctwa', 'capi'],
+  },
+  {
     id: 'organic-overview',
     title: 'Contenido Orgánico — Calendario & Resumen (FB + IG)',
     category: 'Navegación',

@@ -42,6 +42,7 @@ import {
   CalendarDays,
   FilePenLine,
   TrendingUp,
+  MessageCircle,
 } from 'lucide-react';
 
 type WorkspaceKey = 'ventas' | 'organico' | 'ads' | 'estrategia' | 'operacion' | 'sistema';
@@ -71,6 +72,7 @@ const WORKSPACES: NavWorkspace[] = [
     badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
     items: [
       { label: 'Pipeline (Kanban)', href: '/', icon: KanbanSquare },
+      { label: 'WhatsApp Inbox', href: '/whatsapp', icon: MessageCircle, roles: ['admin', 'comercial'] },
       { label: 'Directorio de Leads', href: '/leads', icon: Users2 },
       { label: 'Agenda & Citas', href: '/agenda', icon: Calendar },
       { label: 'Demos & Tokens IA', href: '/comercial/demos', icon: Monitor },
@@ -296,6 +298,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const getBreadcrumbs = (): [string, string] => {
     if (pathname === '/') return ['Ventas & CRM', 'Pipeline Kanban'];
+    if (pathname.startsWith('/whatsapp')) return ['Ventas & CRM', 'WhatsApp Inbox'];
     if (pathname.startsWith('/leads')) return ['Ventas & CRM', 'Directorio de Leads'];
     if (pathname === '/nuevo-lead') return ['Ventas & CRM', 'Nuevo Lead'];
     if (pathname.startsWith('/agenda')) return ['Ventas & CRM', 'Agenda & Citas'];
