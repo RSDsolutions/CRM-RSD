@@ -114,13 +114,25 @@ async function findOrCreateLeadFromWhatsApp(params: {
   const displayName = params.profileName?.trim() || `WhatsApp +${digits}`;
   const formattedPhone = `+${digits}`;
 
+  const combinedHint = `${params.referralHeadline || ''} ${params.bodyText || ''}`.toLowerCase();
+  const inferredSoftwareType =
+    combinedHint.includes('crm') || combinedHint.includes('cita') || combinedHint.includes('erp')
+      ? 'ERP/CRM'
+      : combinedHint.includes('tienda') || combinedHint.includes('ecommerce')
+        ? 'E-commerce'
+        : combinedHint.includes('página') || combinedHint.includes('pagina') || combinedHint.includes('web')
+          ? 'Landing Page'
+          : combinedHint.includes('app') || combinedHint.includes('móvil')
+            ? 'Mobile App'
+            : 'Otro';
+
   const { data: created, error } = await admin
     .from('leads')
     .insert([
       {
         company_name: displayName,
         contact_name: displayName,
-        software_type: 'Por definir (WhatsApp)',
+        software_type: inferredSoftwareType,
         interaction_log: `Primer mensaje por WhatsApp${isFromAd ? ' (Anuncio Meta Ads)' : ''}: "${params.bodyText.slice(0, 300)}"`,
         appointment_scheduled: false,
         status: 'Nuevo',
