@@ -183,7 +183,12 @@ async function publishToFacebookPage(params: {
       params: { fields: 'permalink_url' },
       timeoutMs: 10_000,
     });
-    permalink = metaInfo.data?.permalink_url || null;
+    const rawPermalink = metaInfo.data?.permalink_url || null;
+    permalink = rawPermalink
+      ? rawPermalink.startsWith('http')
+        ? rawPermalink
+        : `https://www.facebook.com${rawPermalink.startsWith('/') ? '' : '/'}${rawPermalink}`
+      : `https://www.facebook.com/${postId}`;
   } catch {
     permalink = `https://www.facebook.com/${postId}`;
   }
